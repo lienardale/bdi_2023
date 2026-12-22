@@ -9,7 +9,7 @@ The active brand is selected at build time via the `BRAND` env var. See `config/
 
 ## Stack
 
-Next.js 16 (App Router) · React 19 · Prisma 5 + PostgreSQL · NextAuth v5 beta (Google OAuth) · next-intl · TailwindCSS 4 · Zod · Vitest.
+Next.js 16 (App Router) · React 19 · Prisma 7 + PostgreSQL · NextAuth v5 beta (Google OAuth) · next-intl · TailwindCSS 4 · Zod · Vitest.
 
 ## Quick start
 

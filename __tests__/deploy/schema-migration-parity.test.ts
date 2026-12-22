@@ -22,6 +22,7 @@ import { execFileSync } from 'node:child_process';
  *     npx vitest run __tests__/deploy/schema-migration-parity.test.ts
  */
 
+// prisma.config.ts hands the same variable to the CLI.
 const SHADOW = process.env.SHADOW_DATABASE_URL;
 
 // Safety: never let this run against a non-shadow database — migrate diff
@@ -41,10 +42,8 @@ describe.skipIf(!SAFE)('schema is fully covered by migrations (no drift)', () =>
           'diff',
           '--from-migrations',
           'prisma/migrations',
-          '--to-schema-datamodel',
+          '--to-schema',
           'prisma/schema.prisma',
-          '--shadow-database-url',
-          SHADOW as string,
           '--exit-code',
         ],
         { cwd: process.cwd(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },

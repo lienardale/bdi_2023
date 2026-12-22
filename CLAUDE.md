@@ -11,7 +11,7 @@ Next.js 16 **multi-brand platform** hosting two French comic-book event sites fr
 
 The active brand is selected at build time via the `BRAND` env var (mirrored in `NEXT_PUBLIC_BRAND` for client-side code). Each brand is a separate Vercel deployment with its own Postgres, its own Google OAuth client, its own domain, but the same shared codebase.
 
-**Stack:** Next.js 16 (App Router), React 19, Prisma 5 + PostgreSQL, NextAuth v5 beta (Google OAuth), next-intl, TailwindCSS 4, Zod, Vitest.
+**Stack:** Next.js 16 (App Router), React 19, Prisma 7 + PostgreSQL, NextAuth v5 beta (Google OAuth), next-intl, TailwindCSS 4, Zod, Vitest.
 
 ## Brand architecture
 
@@ -96,7 +96,7 @@ npm run test:integration   # vitest integration suite (honors TEST_BASE_URL, def
 
 ## Database
 
-Prisma schema at `prisma/schema.prisma`. Connection string via `POSTGRES_URL` (migrations use the direct `POSTGRES_URL_NON_POOLING` via `directUrl`). Each brand deployment targets its own Postgres instance; the schema is identical.
+Prisma schema at `prisma/schema.prisma`. The app connects with `POSTGRES_URL` (`app/lib/prisma.ts`), migrations with the direct `POSTGRES_URL_NON_POOLING` (`prisma.config.ts`), and scripts through `scripts/db.js`. Each brand deployment targets its own Postgres instance; the schema is identical.
 
 **Migrations on deploy:** the `vercel-build` script runs `prisma migrate deploy` **only on production deploys** (gated on `VERCEL_ENV=production`) and then `next build`. So each production deployment migrates *its own* database (one Neon project each: BDI → `bdi-prod`, CMBD → `cmbd`) from that project's env vars — no manual step, no secrets in git. Preview deploys skip migrate (CMBD previews share the prod DB; BDI previews still point at the old, over-quota project until its data is imported into `bdi-prod`), and CI (`npm run build`) never runs migrate.
 

@@ -1,9 +1,7 @@
-import { PrismaClient } from '@prisma/client';
+import { prisma } from './db.js';
 import { normalizeFbEventUrl } from '../app/lib/url-utils';
 import { persistCoverToBlob } from '../app/lib/enrichment/cover-blob';
 import { fetchOgImage } from '../app/lib/enrichment/og-image';
-
-const prisma = new PrismaClient();
 
 function delay(ms: number) {
   return new Promise(resolve => setTimeout(resolve, ms));

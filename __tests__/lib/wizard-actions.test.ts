@@ -216,7 +216,10 @@ describe('Wizard Actions', () => {
     });
 
     it('maps a P2002 duplicate-name violation to a specific French message', async () => {
-      vi.mocked(prisma.$transaction).mockRejectedValue({ code: 'P2002', meta: { target: ['name'] } });
+      vi.mocked(prisma.$transaction).mockRejectedValue({
+        code: 'P2002',
+        meta: { driverAdapterError: { cause: { constraint: { index: 'Event_name_key' } } } },
+      });
       const result = await createEventWithRelations({}, makeWizardFormData(makeWizardPayload()));
       expect(result.message).toBe('Un événement porte déjà ce nom.');
       expect(result.success).toBeUndefined();

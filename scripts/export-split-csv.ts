@@ -1,9 +1,8 @@
-import { PrismaClient } from '@prisma/client';
+import { prisma } from './db.js';
 import Papa from 'papaparse';
 import { writeFile, mkdir } from 'fs/promises';
 import { join } from 'path';
 
-const prisma = new PrismaClient();
 const EXPORTS_DIR = join(__dirname, 'exports');
 
 const AUTHORS_PER_FILE = 50;

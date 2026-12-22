@@ -1,8 +1,7 @@
-import { PrismaClient } from '@prisma/client';
+import { prisma } from './db.js';
 import { readFile, writeFile } from 'fs/promises';
 import { join } from 'path';
 
-const prisma = new PrismaClient();
 const REVIEW_FILE = join(__dirname, 'output', 'review-needed.json');
 
 // --- Helpers (duplicated from consolidate-leslibraires.ts) ---

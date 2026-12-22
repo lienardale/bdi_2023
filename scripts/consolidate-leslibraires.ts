@@ -1,8 +1,7 @@
-import { PrismaClient } from '@prisma/client';
+import { prisma } from './db.js';
 import { writeFile, readFile, mkdir } from 'fs/promises';
 import { join } from 'path';
 
-const prisma = new PrismaClient();
 const OUTPUT_DIR = join(__dirname, 'output');
 const SUGGEST_FILE = join(OUTPUT_DIR, 'suggest-matches.json');
 const SCRAPE_FILE = join(OUTPUT_DIR, 'leslibraires-data.json');

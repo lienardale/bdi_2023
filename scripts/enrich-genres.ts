@@ -1,9 +1,7 @@
-import 'dotenv/config';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from './db.js';
 import { writeFile, readFile, mkdir } from 'fs/promises';
 import { join } from 'path';
 
-const prisma = new PrismaClient();
 const OUTPUT_DIR = join(__dirname, 'output');
 const SUGGESTIONS_FILE = join(OUTPUT_DIR, 'genre-suggestions.json');
 const ASSIGNMENTS_FILE = join(OUTPUT_DIR, 'genre-assignments.json');

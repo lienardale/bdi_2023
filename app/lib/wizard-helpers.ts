@@ -98,11 +98,19 @@ export function derivePublishingYear(publication_date?: string | null): number |
   return d.getFullYear();
 }
 
+type UniqueConstraintError = {
+  meta?: {
+    driverAdapterError?: {
+      cause?: { constraint?: { fields?: string[]; index?: string } };
+    };
+  };
+};
+
 /**
  * Map a Prisma P2002 (unique constraint) error to a specific French message,
- * or null to fall back to the generic one. `meta.target` may be an array of
- * column names or a constraint-name string depending on the driver, so we
- * match loosely and check the most specific token (date) first.
+ * or null to fall back to the generic one. The pg driver reports either the
+ * column names or the constraint's name ("Event_date_key"), so we match loosely
+ * and check the most specific token (date) first.
  */
 export function prismaErrorMessage(error: unknown): string | null {
   if (
@@ -111,8 +119,8 @@ export function prismaErrorMessage(error: unknown): string | null {
   ) {
     return null;
   }
-  const target = (error as { meta?: { target?: unknown } }).meta?.target;
-  const t = (Array.isArray(target) ? target.join(',') : String(target ?? '')).toLowerCase();
+  const constraint = (error as UniqueConstraintError).meta?.driverAdapterError?.cause?.constraint;
+  const t = (constraint?.fields?.join(',') ?? constraint?.index ?? '').toLowerCase();
 
   if (t.includes('date')) return 'Un événement existe déjà à cette date.';
   if (t.includes('title')) return 'Une BD porte déjà ce titre.';

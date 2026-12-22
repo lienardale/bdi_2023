@@ -1,11 +1,9 @@
 // Dumps current database content to app/lib/placeholder-bdi-data.js
 // Usage: npx tsx scripts/dump-seed-data.ts
 
-import { PrismaClient } from '@prisma/client';
+import { prisma } from './db.js';
 import fs from 'fs';
 import path from 'path';
-
-const prisma = new PrismaClient();
 
 function q(s: string | null | undefined): string {
   if (s == null) return 'null';
