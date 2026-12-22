@@ -59,9 +59,15 @@
       "automerge": false
     },
     {
-      "description": "Database: a person decides.",
-      "matchPackageNames": ["prisma", "@prisma/**", "postgres"],
-      "groupName": "database",
+      "description": "Database image: a person decides.",
+      "matchPackageNames": ["postgres"],
+      "automerge": false
+    },
+    {
+      "description": "Prisma: its packages move together, a person decides. The 'latest' tag points to an 8.0 release candidate, hence the cap.",
+      "matchPackageNames": ["prisma", "@prisma/**"],
+      "groupName": "prisma",
+      "allowedVersions": "<8",
       "automerge": false
     },
     {

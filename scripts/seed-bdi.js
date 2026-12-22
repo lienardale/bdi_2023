@@ -1,5 +1,5 @@
 // Prisma-based seed script for BDI data.
-// Usage: npm run seed:bdi  (or: BRAND=bdi node -r dotenv/config scripts/seed-bdi.js)
+// Usage: npm run seed:bdi
 //
 // Refuses to run against any other brand's database to avoid seeding BDI
 // content into CMBD (or any future brand).
@@ -12,10 +12,8 @@ if (process.env.BRAND && process.env.BRAND !== 'bdi') {
 }
 
 
-const { PrismaClient } = require("@prisma/client");
+const { prisma } = require("./db.js");
 const { events, bds, authors, authorEvents, publishers } = require("../app/lib/placeholder-bdi-data.js");
-
-const prisma = new PrismaClient();
 
 async function main() {
   console.log("Clearing existing data...");

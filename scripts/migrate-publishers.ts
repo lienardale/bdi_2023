@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from './db.js';
 
 // Known imprint → parent publisher mappings
 const IMPRINT_MAP: Record<string, string> = {
