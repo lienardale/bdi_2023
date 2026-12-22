@@ -1,4 +1,4 @@
-import { fetchFilteredBds, fetchEventOptions, fetchPublishers, fetchAuthorOptions, fetchGenreOptions } from '@/app/lib/data';
+import { fetchFilteredBds, fetchEventOptions, fetchPublishers, fetchAuthorOptions, fetchGenreOptions } from '@/app/lib/public-data';
 import BdsTable from '@/app/ui/bds/table';
 import FilterSelect from '@/app/ui/filter-select';
 import { lusitana } from '@/app/ui/fonts';

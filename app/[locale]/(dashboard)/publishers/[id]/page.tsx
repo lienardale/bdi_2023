@@ -1,4 +1,4 @@
-import { fetchPublisherById } from "@/app/lib/data";
+import { fetchPublisherById } from "@/app/lib/public-data";
 import { Link } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";

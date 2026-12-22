@@ -8,12 +8,12 @@ import {
   HighlightRow,
   LegalPageRow,
 } from './definitions';
-import { connection } from 'next/server';
+import { requestTime } from './cached-read';
 import prisma from './prisma';
 import { withMissingSchemaFallback } from './prisma-errors';
 
 export async function fetchCardData() {
-  await connection();
+  await requestTime();
   try {
     const [upcomingEvent, mostRecentEvent, numberOfBds, numberOfAuthors] = await Promise.all([
       prisma.event.findFirst({
@@ -49,7 +49,7 @@ export async function fetchCardData() {
 // --- Filter option fetchers ---
 
 export async function fetchEventYears(): Promise<number[]> {
-  await connection();
+  await requestTime();
   const events = await prisma.event.findMany({
     select: { date: true },
     orderBy: { date: 'desc' },
@@ -59,7 +59,7 @@ export async function fetchEventYears(): Promise<number[]> {
 }
 
 export async function fetchEventOptions(): Promise<{ id: string; name: string }[]> {
-  await connection();
+  await requestTime();
   return prisma.event.findMany({
     select: { id: true, name: true },
     orderBy: { date: 'desc' },
@@ -67,7 +67,7 @@ export async function fetchEventOptions(): Promise<{ id: string; name: string }[
 }
 
 export async function fetchPublishers(): Promise<PublisherOption[]> {
-  await connection();
+  await requestTime();
   return prisma.publisher.findMany({
     select: { id: true, name: true },
     orderBy: { name: 'asc' },
@@ -75,7 +75,7 @@ export async function fetchPublishers(): Promise<PublisherOption[]> {
 }
 
 export async function fetchBdYears(): Promise<number[]> {
-  await connection();
+  await requestTime();
   const bds = await prisma.bd.findMany({
     select: { publishing_year: true },
     where: { publishing_year: { not: null } },
@@ -86,7 +86,7 @@ export async function fetchBdYears(): Promise<number[]> {
 }
 
 export async function fetchAuthorOptions(): Promise<{ id: string; name: string }[]> {
-  await connection();
+  await requestTime();
   const authors = await prisma.author.findMany({
     select: { id: true, name: true },
     orderBy: { name: 'asc' },
@@ -95,7 +95,7 @@ export async function fetchAuthorOptions(): Promise<{ id: string; name: string }
 }
 
 export async function fetchGenreOptions(): Promise<{ id: string; name: string }[]> {
-  await connection();
+  await requestTime();
   return prisma.genre.findMany({
     select: { id: true, name: true },
     orderBy: { name: 'asc' },
@@ -103,7 +103,7 @@ export async function fetchGenreOptions(): Promise<{ id: string; name: string }[
 }
 
 export async function fetchBdOptions(): Promise<{ id: string; title: string }[]> {
-  await connection();
+  await requestTime();
   return prisma.bd.findMany({
     select: { id: true, title: true },
     orderBy: { title: 'asc' },
@@ -111,7 +111,7 @@ export async function fetchBdOptions(): Promise<{ id: string; title: string }[]>
 }
 
 export async function fetchWizardDrafts(email: string) {
-  await connection();
+  await requestTime();
   return prisma.wizardDraft.findMany({
     where: { email },
     select: { id: true, name: true, data: true, updatedAt: true },
@@ -120,7 +120,7 @@ export async function fetchWizardDrafts(email: string) {
 }
 
 export async function fetchWizardDraftById(id: string) {
-  await connection();
+  await requestTime();
   return prisma.wizardDraft.findUnique({
     where: { id },
     select: { id: true, name: true, data: true, updatedAt: true },
@@ -130,7 +130,7 @@ export async function fetchWizardDraftById(id: string) {
 // --- Filtered queries with cross-entity search ---
 
 export async function fetchFilteredEvents(query: string, year?: number, sort?: string, order?: string) {
-  await connection();
+  await requestTime();
   try {
     const where: any = {};
 
@@ -183,7 +183,7 @@ export async function fetchFilteredEvents(query: string, year?: number, sort?: s
 }
 
 export async function fetchEventById(id: string) {
-  await connection();
+  await requestTime();
   try {
     const event = await prisma.event.findFirst({
       where: { id },
@@ -223,7 +223,7 @@ export async function fetchFilteredBds(
   sort?: string,
   order?: string,
 ) {
-  await connection();
+  await requestTime();
   try {
     const where: any = {};
     const andConditions: any[] = [];
@@ -304,7 +304,7 @@ export async function fetchFilteredBds(
 }
 
 export async function fetchBdById(id: string) {
-  await connection();
+  await requestTime();
   try {
     const bd = await prisma.bd.findFirst({
       where: { id },
@@ -329,7 +329,7 @@ export async function fetchBdById(id: string) {
 }
 
 export async function fetchFilteredAuthors(query: string, eventId?: string) {
-  await connection();
+  await requestTime();
   try {
     const where: any = {};
     const andConditions: any[] = [];
@@ -376,7 +376,7 @@ export async function fetchFilteredAuthors(query: string, eventId?: string) {
 const ADMIN_PAGE_SIZE = 20;
 
 export async function fetchPaginatedEvents(page: number = 1, query?: string, year?: number, sort?: string, order?: string) {
-  await connection();
+  await requestTime();
   const where: any = {};
   const andConditions: any[] = [];
 
@@ -433,7 +433,7 @@ export async function fetchPaginatedBds(
   sort?: string,
   order?: string,
 ) {
-  await connection();
+  await requestTime();
   const where: any = {};
   const andConditions: any[] = [];
 
@@ -484,7 +484,7 @@ export async function fetchPaginatedBds(
 }
 
 export async function fetchPaginatedAuthors(page: number = 1, query?: string) {
-  await connection();
+  await requestTime();
   const where: any = {};
 
   if (query) {
@@ -513,7 +513,7 @@ export async function fetchPaginatedAuthors(page: number = 1, query?: string) {
 }
 
 export async function fetchAuthorById(id: string) {
-  await connection();
+  await requestTime();
   try {
     const author = await prisma.author.findFirst({
       where: { id },
@@ -535,7 +535,7 @@ export async function fetchAuthorById(id: string) {
 }
 
 export async function fetchPublisherById(id: string) {
-  await connection();
+  await requestTime();
   const publisher = await prisma.publisher.findFirst({
     where: { id },
     include: {
@@ -556,7 +556,7 @@ export async function fetchPublisherById(id: string) {
 }
 
 export async function fetchFilteredPublishers(query?: string) {
-  await connection();
+  await requestTime();
   const where: any = {};
   if (query) {
     where.name = { contains: query, mode: 'insensitive' };
@@ -572,7 +572,7 @@ export async function fetchFilteredPublishers(query?: string) {
 }
 
 export async function fetchPaginatedPublishers(page: number = 1, query?: string) {
-  await connection();
+  await requestTime();
   const where: any = {};
 
   if (query) {
@@ -601,7 +601,7 @@ export async function fetchPaginatedPublishers(page: number = 1, query?: string)
 // --- Stats queries ---
 
 export async function fetchBdsPerYear(): Promise<{ year: number; count: number }[]> {
-  await connection();
+  await requestTime();
   const result = await prisma.bd.groupBy({
     by: ['publishing_year'],
     _count: { id: true },
@@ -612,7 +612,7 @@ export async function fetchBdsPerYear(): Promise<{ year: number; count: number }
 }
 
 export async function fetchEventsPerYear(): Promise<{ year: number; count: number }[]> {
-  await connection();
+  await requestTime();
   const events = await prisma.event.findMany({
     select: { date: true },
   });
@@ -633,7 +633,7 @@ export type TopAuthor = {
 };
 
 export async function fetchTopAuthors(limit: number = 10): Promise<TopAuthor[]> {
-  await connection();
+  await requestTime();
   return prisma.author.findMany({
     select: {
       id: true,
@@ -652,7 +652,7 @@ export type TopPublisher = {
 };
 
 export async function fetchTopPublishers(limit: number = 10): Promise<TopPublisher[]> {
-  await connection();
+  await requestTime();
   return prisma.publisher.findMany({
     select: {
       id: true,
@@ -676,7 +676,7 @@ export type AggregateStats = {
 };
 
 export async function fetchAggregateStats(): Promise<AggregateStats> {
-  await connection();
+  await requestTime();
   const [totalBds, totalAuthors, totalEvents, totalPublishers, totalGenres, pageSum] = await Promise.all([
     prisma.bd.count(),
     prisma.author.count(),
@@ -720,7 +720,7 @@ export async function fetchAggregateStats(): Promise<AggregateStats> {
 // ---------- Genre queries ----------
 
 export async function fetchPaginatedGenres(page: number = 1, query?: string) {
-  await connection();
+  await requestTime();
   const where: any = {};
   if (query) {
     where.name = { contains: query, mode: 'insensitive' };
@@ -743,7 +743,7 @@ export async function fetchPaginatedGenres(page: number = 1, query?: string) {
 }
 
 export async function fetchGenreById(id: string) {
-  await connection();
+  await requestTime();
   return prisma.genre.findFirst({
     where: { id },
     include: {
@@ -770,7 +770,7 @@ export type TopGenre = {
 };
 
 export async function fetchTopGenres(limit: number = 10): Promise<TopGenre[]> {
-  await connection();
+  await requestTime();
   return prisma.genre.findMany({
     select: {
       id: true,
@@ -785,7 +785,7 @@ export async function fetchTopGenres(limit: number = 10): Promise<TopGenre[]> {
 // ---------- Instagram Posts ----------
 
 export async function fetchActiveInstagramPosts() {
-  await connection();
+  await requestTime();
   return prisma.instagramPost.findMany({
     where: { active: true },
     orderBy: { position: 'asc' },
@@ -794,7 +794,7 @@ export async function fetchActiveInstagramPosts() {
 }
 
 export async function fetchAllInstagramPosts() {
-  await connection();
+  await requestTime();
   return prisma.instagramPost.findMany({
     orderBy: { position: 'asc' },
     select: { id: true, shortcode: true, type: true, position: true, active: true },
@@ -809,7 +809,7 @@ export async function fetchAllInstagramPosts() {
  * treat exactly like an inactive page.
  */
 export async function fetchLegalPage(): Promise<LegalPageRow | null> {
-  await connection();
+  await requestTime();
   // SideNav calls this on every public page, so a database that has not run the
   // migration yet must degrade to "no legal page" rather than 500 the whole site.
   return withMissingSchemaFallback(
@@ -853,7 +853,7 @@ const CONTACT_SECTION_FIELDS = {
  * `position` is not unique, so `id` breaks ties and keeps the order stable.
  */
 export async function fetchAllContactSections(): Promise<ContactSectionRow[]> {
-  await connection();
+  await requestTime();
   // Empty is the same signal the contact page already handles: it falls back to
   // the brand's default cards, which is exactly the pre-migration behaviour.
   return withMissingSchemaFallback(
@@ -870,7 +870,7 @@ export async function fetchAllContactSections(): Promise<ContactSectionRow[]> {
 }
 
 export async function fetchContactSectionById(id: string): Promise<ContactSectionRow | null> {
-  await connection();
+  await requestTime();
   return withMissingSchemaFallback(
     async () => {
       const row = await prisma.contactSection.findFirst({
@@ -911,7 +911,7 @@ const HIGHLIGHT_ORDER = [
  * than later.
  */
 export async function fetchActiveHighlights(): Promise<HighlightRow[]> {
-  await connection();
+  await requestTime();
   // The home page must not 500 on a preview deploy built before the migration
   // reached the shared database; an empty list is exactly "no section".
   return withMissingSchemaFallback(
@@ -930,7 +930,7 @@ export async function fetchActiveHighlights(): Promise<HighlightRow[]> {
 
 /** Every highlight, active or not — the admin list shows and toggles both. */
 export async function fetchAllHighlights(): Promise<HighlightRow[]> {
-  await connection();
+  await requestTime();
   return withMissingSchemaFallback(
     async () => {
       const rows = await prisma.highlight.findMany({
@@ -947,7 +947,7 @@ export async function fetchAllHighlights(): Promise<HighlightRow[]> {
 export async function fetchHighlightById(
   id: string,
 ): Promise<HighlightRow | null> {
-  await connection();
+  await requestTime();
   return withMissingSchemaFallback(
     async () => {
       const row = await prisma.highlight.findFirst({

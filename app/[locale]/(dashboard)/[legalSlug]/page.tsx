@@ -2,7 +2,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { getTranslations, getLocale } from 'next-intl/server';
 import { Metadata } from 'next';
 import { lusitana } from '@/app/ui/fonts';
-import { fetchLegalPage } from '@/app/lib/data';
+import { fetchLegalPage } from '@/app/lib/public-data';
 import { LEGAL_LEGACY_SLUG, resolveLegalTitle } from '@/app/lib/legal-page';
 
 /**

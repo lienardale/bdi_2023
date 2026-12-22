@@ -1,7 +1,7 @@
 import { lusitana } from '@/app/ui/fonts';
 import { getTranslations, getLocale } from 'next-intl/server';
 import { Metadata } from 'next';
-import { fetchAllContactSections } from '@/app/lib/data';
+import { fetchAllContactSections } from '@/app/lib/public-data';
 import {
   contactSectionsForDisplay,
   isExternalHref,

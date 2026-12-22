@@ -1,4 +1,4 @@
-import { fetchFilteredEvents, fetchEventYears } from '@/app/lib/data';
+import { fetchFilteredEvents, fetchEventYears } from '@/app/lib/public-data';
 import EventsTable from '@/app/ui/events/table';
 import FilterSelect from '@/app/ui/filter-select';
 import { lusitana } from '@/app/ui/fonts';

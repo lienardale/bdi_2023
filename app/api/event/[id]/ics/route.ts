@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import prisma from '@/app/lib/prisma';
+import { fetchEventById } from '@/app/lib/public-data';
 import { generateIcsContent } from '@/app/lib/ics';
 
 export async function GET(
@@ -7,7 +7,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  const event = await prisma.event.findUnique({ where: { id } });
+  const event = await fetchEventById(id);
 
   if (!event) {
     return NextResponse.json({ error: 'Event not found' }, { status: 404 });

@@ -134,6 +134,7 @@ All routes are i18n-aware under `[locale]` (fr/en, default: fr).
 ### Key lib files (`app/lib/`)
 
 - **`data.ts`** — Prisma read queries (`fetchCardData`, `fetchFiltered*`, `fetchPaginated*`)
+- **`public-data.ts`** — the same reads cached across requests (`cached-read.ts`, one shared tag, 7 days). Public pages import from here, admin pages from `data.ts`. Every write must expire the tag: `expirePublicContent()` in `actions.ts`, `revalidateTag` in the CSV import. Edits made in SQL or from a preview deployment reach production after a deploy, an admin save there, or 7 days
 - **`actions.ts`** — Server Actions, Zod-validated
 - **`definitions.ts`** — TypeScript types
 - **`ics.ts`** — iCalendar generator; PRODID + UID suffix come from `brand.icsPRODID` and `brand.icsUidSuffix`

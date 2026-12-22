@@ -1,4 +1,4 @@
-import { fetchFilteredAuthors, fetchEventOptions } from '@/app/lib/data';
+import { fetchFilteredAuthors, fetchEventOptions } from '@/app/lib/public-data';
 import AuthorsTable from '@/app/ui/authors/table';
 import FilterSelect from '@/app/ui/filter-select';
 import { lusitana } from '@/app/ui/fonts';

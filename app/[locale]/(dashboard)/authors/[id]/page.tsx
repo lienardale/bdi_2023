@@ -1,4 +1,4 @@
-import { fetchAuthorById } from "@/app/lib/data";
+import { fetchAuthorById } from "@/app/lib/public-data";
 import { Link } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 

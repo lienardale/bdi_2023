@@ -5,10 +5,22 @@ export { getAdminEmails, isAdminEmail } from './admin-emails';
 
 const IMPORT_EMAIL = 'alienard.dev@gmail.com';
 
+/**
+ * True while admin editing is paused (ADMIN_EDITING_PAUSED=true), for example
+ * when the site runs on interim data that a full import will replace.
+ */
+export function isAdminEditingPaused(): boolean {
+  return process.env.ADMIN_EDITING_PAUSED === 'true';
+}
+
+/** Guards every admin Server Action, so a pause blocks all of them here. */
 export async function requireAdmin(): Promise<void> {
   const session = await auth();
   if (!session?.user || session.user.role !== 'admin') {
     throw new Error('Unauthorized');
+  }
+  if (isAdminEditingPaused()) {
+    throw new Error('Admin editing is paused');
   }
 }
 
@@ -34,6 +46,12 @@ export async function requireImportApi(): Promise<Response | null> {
   if (session.user.email !== IMPORT_EMAIL) {
     return new Response(JSON.stringify({ error: 'Import restricted' }), {
       status: 403,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  if (isAdminEditingPaused()) {
+    return new Response(JSON.stringify({ error: 'Admin editing is paused' }), {
+      status: 503,
       headers: { 'Content-Type': 'application/json' },
     });
   }

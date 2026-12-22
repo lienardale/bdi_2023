@@ -5,7 +5,7 @@ import { ArrowRightOnRectangleIcon, PowerIcon, WrenchScrewdriverIcon } from '@he
 import { auth, signOut } from '@/auth';
 import { getTranslations, getLocale } from 'next-intl/server';
 import { brand } from '@/config/brand';
-import { fetchLegalPage } from '@/app/lib/data';
+import { fetchLegalPage } from '@/app/lib/public-data';
 import { resolveLegalTitle } from '@/app/lib/legal-page';
 
 export default async function SideNav() {

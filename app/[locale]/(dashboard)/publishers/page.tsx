@@ -1,4 +1,4 @@
-import { fetchFilteredPublishers } from '@/app/lib/data';
+import { fetchFilteredPublishers } from '@/app/lib/public-data';
 import { Link } from '@/i18n/routing';
 import { lusitana } from '@/app/ui/fonts';
 import Search from '@/app/ui/search';

@@ -3,6 +3,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // Mock next/cache
 vi.mock('next/cache', () => ({
   revalidatePath: vi.fn(),
+  updateTag: vi.fn(),
+  unstable_cache: vi.fn(),
 }));
 
 // Mock next/navigation — redirect throws (other actions still use it)
