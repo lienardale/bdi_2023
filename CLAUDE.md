@@ -49,7 +49,7 @@ npm run dev:bdi        # Start dev server with BRAND=bdi
 npm run dev:cmbd       # Start dev server with BRAND=cmbd
 npm run build:bdi      # Production build for BDI
 npm run build:cmbd     # Production build for CMBD
-npm run lint           # ESLint 9 flat config
+npm run lint           # ESLint 10 flat config
 npm run test           # Vitest
 npm run test:watch     # Vitest watch mode
 npm run seed:bdi       # Seed BDI data (refuses unless BRAND=bdi)
@@ -61,11 +61,7 @@ Webpack mode is required — next-intl's plugin does not support Turbopack. All 
 
 ### Tests (unit + integration)
 
-The Vitest 4 / Vite 7 / rolldown toolchain needs **Node ≥ 20.19**. The shell default (20.11) fails (`styleText` export missing / `@rolldown/binding-darwin-arm64` not found). Prefix every `npm`/`npx` command — test, lint, build — with a newer Node:
-
-```bash
-export PATH="/Users/alienard/.nvm/versions/node/v22.14.0/bin:$PATH"
-```
+The project runs on **Node 24** (`.nvmrc`, `engines`, CI and Vercel). A non-login shell may still default to an older Node, so run `nvm use` first.
 
 If `node_modules` looks gutted (e.g. `picomatch` missing its `index.js`), run `npm ci` under that Node to restore it.
 
@@ -92,11 +88,19 @@ npm run test:integration   # vitest integration suite (honors TEST_BASE_URL, def
 
 `scripts/test-db.sh [--seed]` is the underlying helper — it always targets `localhost`, never the remote DB.
 
+## Dependencies and security
+
+- `renovate.json`: patch and minor updates merge by themselves after 7 days with green CI; majors, 0.x minors and the framework, database and auth packages wait for a person. Version caps are explained in that file.
+- `.github/workflows/security.yml`: Trivy and `npm audit`, weekly and on every PR. It fails on a HIGH/CRITICAL finding that has a fix, and opens an issue when `main` is affected.
+- Install with plain `npm ci`; `--legacy-peer-deps` is no longer needed.
+
 ## Database
 
 Prisma schema at `prisma/schema.prisma`. Connection string via `POSTGRES_URL` (migrations use the direct `POSTGRES_URL_NON_POOLING` via `directUrl`). Each brand deployment targets its own Postgres instance; the schema is identical.
 
-**Migrations on deploy:** the `vercel-build` script runs `prisma migrate deploy` **only on production deploys** (gated on `VERCEL_ENV=production`) and then `next build`. So each production deployment migrates *its own* database (BDI → Vercel Postgres, CMBD → Neon) from that project's env vars — no manual step, no secrets in git. Preview deploys skip migrate (they share the prod DB, already migrated), and CI (`npm run build`) never runs migrate.
+**Migrations on deploy:** the `vercel-build` script runs `prisma migrate deploy` **only on production deploys** (gated on `VERCEL_ENV=production`) and then `next build`. So each production deployment migrates *its own* database (one Neon project each: BDI → `bdi-prod`, CMBD → `cmbd`) from that project's env vars — no manual step, no secrets in git. Preview deploys skip migrate (CMBD previews share the prod DB; BDI previews still point at the old, over-quota project until its data is imported into `bdi-prod`), and CI (`npm run build`) never runs migrate.
+
+**Pausing admin edits:** `ADMIN_EDITING_PAUSED=true` blocks every admin Server Action and the CSV import (`auth-utils.ts`) and shows a notice in `/admin`. It is read at runtime but needs a redeploy to change on Vercel.
 
 **Core models:** `Event`, `Bd`, `Author`, `Publisher`, `Genre`, `InstagramPost`, `WizardDraft`. Site content: `Highlight`, `ContactSection`, `LegalPage`. Junction tables: `BdAuthor`, `AuthorEvent`, `BdEvent`, `BdGenre`. Prisma client singleton in `app/lib/prisma.ts`.
 
@@ -170,7 +174,7 @@ Fonts are brand-neutral: Inter (body), Lusitana (headings), Bangers (hero) via `
 - Brand-specific values come from `@/config/brand`, not i18n
 - `@/*` path alias mapped to project root
 - Server Components for data fetching; Client Components (`'use client'`) for interactivity
-- ESLint 9 flat config (`eslint.config.mjs`), extends `next/core-web-vitals`
+- ESLint 10 flat config (`eslint.config.mjs`), extends `next/core-web-vitals`
 - Webpack mode required (next-intl plugin does not support Turbopack)
 - Docker Compose available for local PostgreSQL (`docker-compose.yml`)
 

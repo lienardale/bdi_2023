@@ -1,0 +1,89 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits",
+    ":dependencyDashboard",
+    ":enableVulnerabilityAlertsWithLabel(security)",
+    "group:monorepos",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "description": [
+    "Every update waits 7 days, so a hijacked release can be withdrawn before it is proposed. Security updates skip the wait.",
+    "platformAutomerge is off so that Renovate itself waits for green checks; this works without branch protection.",
+    "constraints.npm: lockfiles are written with the npm that Node 24 ships. Move it together with .nvmrc."
+  ],
+  "timezone": "Europe/Paris",
+  "schedule": ["before 6am on monday"],
+  "labels": ["dependencies"],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "platformAutomerge": false,
+  "constraints": { "npm": "^11" },
+  "prConcurrentLimit": 5,
+  "vulnerabilityAlerts": {
+    "labels": ["security", "dependencies"],
+    "schedule": ["at any time"],
+    "minimumReleaseAge": null
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on the first day of the month"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Images named in workflow env blocks.",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+\\w+: [^\\s:]+:(?<currentValue>[^\\s@]+)@(?<currentDigest>sha256:[a-f0-9]+)"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Patch and minor updates merge once CI is green.",
+      "matchUpdateTypes": ["patch", "minor", "digest", "pin", "pinDigest"],
+      "automerge": true
+    },
+    {
+      "description": "Below 1.0 a minor can break things: a person decides.",
+      "matchCurrentVersion": "/^[~^]?0\\./",
+      "matchUpdateTypes": ["minor"],
+      "automerge": false
+    },
+    {
+      "description": "Framework: moves together, a person decides.",
+      "matchPackageNames": ["next", "eslint-config-next", "react", "react-dom", "next-intl"],
+      "groupName": "next and react",
+      "automerge": false
+    },
+    {
+      "description": "Database: a person decides.",
+      "matchPackageNames": ["prisma", "@prisma/**", "postgres"],
+      "groupName": "database",
+      "automerge": false
+    },
+    {
+      "description": "Auth: v5 is only published on the beta tag. A person decides.",
+      "matchPackageNames": ["next-auth"],
+      "followTag": "beta",
+      "automerge": false
+    },
+    {
+      "description": "vitest and its coverage package must have the same version.",
+      "matchPackageNames": ["vitest", "@vitest/**"],
+      "groupName": "vitest"
+    },
+    {
+      "description": "eslint-config-next accepts TypeScript below 6.1, and Next.js does not support the TypeScript 7 compiler.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6.1"
+    },
+    {
+      "description": "Matches the Node version in .nvmrc. Move both together.",
+      "matchPackageNames": ["@types/node"],
+      "allowedVersions": "<25"
+    }
+  ]
+}
