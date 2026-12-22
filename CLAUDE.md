@@ -98,7 +98,7 @@ npm run test:integration   # vitest integration suite (honors TEST_BASE_URL, def
 
 Prisma schema at `prisma/schema.prisma`. Connection string via `POSTGRES_URL` (migrations use the direct `POSTGRES_URL_NON_POOLING` via `directUrl`). Each brand deployment targets its own Postgres instance; the schema is identical.
 
-**Migrations on deploy:** the `vercel-build` script runs `prisma migrate deploy` **only on production deploys** (gated on `VERCEL_ENV=production`) and then `next build`. So each production deployment migrates *its own* database (one Neon project each: BDI → `bdi-prod`, CMBD → `cmbd`) from that project's env vars — no manual step, no secrets in git. Preview deploys skip migrate (they share the prod DB, already migrated), and CI (`npm run build`) never runs migrate.
+**Migrations on deploy:** the `vercel-build` script runs `prisma migrate deploy` **only on production deploys** (gated on `VERCEL_ENV=production`) and then `next build`. So each production deployment migrates *its own* database (one Neon project each: BDI → `bdi-prod`, CMBD → `cmbd`) from that project's env vars — no manual step, no secrets in git. Preview deploys skip migrate (CMBD previews share the prod DB; BDI previews still point at the old, over-quota project until its data is imported into `bdi-prod`), and CI (`npm run build`) never runs migrate.
 
 **Pausing admin edits:** `ADMIN_EDITING_PAUSED=true` blocks every admin Server Action and the CSV import (`auth-utils.ts`) and shows a notice in `/admin`. It is read at runtime but needs a redeploy to change on Vercel.
 
