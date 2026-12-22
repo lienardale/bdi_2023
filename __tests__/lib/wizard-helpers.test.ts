@@ -91,23 +91,28 @@ describe('derivePublishingYear', () => {
 });
 
 describe('prismaErrorMessage', () => {
-  const p2002 = (target: unknown) => ({ code: 'P2002', meta: { target } });
-
-  it('maps unique violations by target token', () => {
-    expect(prismaErrorMessage(p2002(['date']))).toBe('Un événement existe déjà à cette date.');
-    expect(prismaErrorMessage(p2002(['title']))).toBe('Une BD porte déjà ce titre.');
-    expect(prismaErrorMessage(p2002(['name']))).toBe('Un événement porte déjà ce nom.');
+  // The shape Prisma 7 gives with the pg driver.
+  const p2002 = (constraint?: { fields?: string[]; index?: string }) => ({
+    code: 'P2002',
+    meta: { driverAdapterError: { cause: { constraint } } },
   });
 
-  it('handles constraint-name string targets', () => {
-    expect(prismaErrorMessage(p2002('Event_date_key'))).toBe('Un événement existe déjà à cette date.');
-    expect(prismaErrorMessage(p2002('Bd_title_key'))).toBe('Une BD porte déjà ce titre.');
+  it('maps unique violations by column', () => {
+    expect(prismaErrorMessage(p2002({ fields: ['date'] }))).toBe('Un événement existe déjà à cette date.');
+    expect(prismaErrorMessage(p2002({ fields: ['title'] }))).toBe('Une BD porte déjà ce titre.');
+    expect(prismaErrorMessage(p2002({ fields: ['name'] }))).toBe('Un événement porte déjà ce nom.');
+  });
+
+  it('handles constraint names', () => {
+    expect(prismaErrorMessage(p2002({ index: 'Event_date_key' }))).toBe('Un événement existe déjà à cette date.');
+    expect(prismaErrorMessage(p2002({ index: 'Bd_title_key' }))).toBe('Une BD porte déjà ce titre.');
   });
 
   it('returns null for non-P2002 or unknown targets', () => {
     expect(prismaErrorMessage(new Error('boom'))).toBeNull();
     expect(prismaErrorMessage({ code: 'P2003' })).toBeNull();
-    expect(prismaErrorMessage(p2002(['something_else']))).toBeNull();
+    expect(prismaErrorMessage(p2002({ fields: ['something_else'] }))).toBeNull();
+    expect(prismaErrorMessage(p2002())).toBeNull();
     expect(prismaErrorMessage(null)).toBeNull();
   });
 });
