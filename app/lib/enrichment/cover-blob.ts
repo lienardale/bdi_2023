@@ -76,7 +76,7 @@ export async function persistCoverToBlob(
       return null;
     }
 
-    const bytes = new Uint8Array(await res.arrayBuffer());
+    const bytes = Buffer.from(await res.arrayBuffer());
     if (bytes.byteLength === 0) return null;
 
     // Trust an explicit, known image/* content-type; otherwise (missing or a

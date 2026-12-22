@@ -66,7 +66,7 @@ describe('persistCoverToBlob', () => {
     );
     const url = await persistCoverToBlob('https://lookaside.fbsbx.com/x', 'fb-42');
     expect(put).toHaveBeenCalledTimes(1);
-    expect(put).toHaveBeenCalledWith('covers/fb-42.jpg', expect.any(Uint8Array), {
+    expect(put).toHaveBeenCalledWith('covers/fb-42.jpg', expect.any(Buffer), {
       access: 'public',
       contentType: 'image/jpeg',
       allowOverwrite: true,
@@ -117,7 +117,7 @@ describe('persistCoverToBlob', () => {
       }),
     );
     const url = await persistCoverToBlob('https://lookaside.fbsbx.com/x', 'k');
-    expect(put).toHaveBeenCalledWith('covers/k.jpg', expect.any(Uint8Array), {
+    expect(put).toHaveBeenCalledWith('covers/k.jpg', expect.any(Buffer), {
       access: 'public',
       contentType: 'image/jpeg',
       allowOverwrite: true,
@@ -130,7 +130,7 @@ describe('persistCoverToBlob', () => {
       fakeResponse({ contentType: 'image/png', bytes: imageBytes(PNG) }),
     );
     await persistCoverToBlob('https://lookaside.fbsbx.com/x', 'k');
-    expect(put).toHaveBeenCalledWith('covers/k.png', expect.any(Uint8Array), {
+    expect(put).toHaveBeenCalledWith('covers/k.png', expect.any(Buffer), {
       access: 'public',
       contentType: 'image/png',
       allowOverwrite: true,

@@ -1178,12 +1178,12 @@ export async function toggleLegalPage(active: boolean): Promise<void> {
 const ContactSectionSchema = z
   .object({
     kind: z.enum(['mail', 'phone', 'link'], {
-      errorMap: () => ({ message: 'Type invalide' }),
+      error: 'Type invalide',
     }),
     // Optional: an unset icon is stored as NULL and the kind decides the glyph.
     icon: z
       .enum(['envelope', 'phone', 'link', 'facebook', 'instagram', 'website', 'x', 'youtube'], {
-        errorMap: () => ({ message: 'Icône invalide' }),
+        error: 'Icône invalide',
       })
       .optional(),
     titleFr: z.string().min(1, 'Le titre en français est requis').max(120),

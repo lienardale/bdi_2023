@@ -60,13 +60,13 @@ export default function LegalAdminClient({
   // saved — the action normalizes what is typed the same way.
   const [slugValue, setSlugValue] = useState(slug);
 
-  useEffect(() => {
-    setIsActive(active);
-  }, [active]);
-
-  useEffect(() => {
-    setSlugValue(slug);
-  }, [slug]);
+  // Follow the server's values when a save or toggle brings back new ones.
+  const [saved, setSaved] = useState({ active, slug });
+  if (saved.active !== active || saved.slug !== slug) {
+    setSaved({ active, slug });
+    if (saved.active !== active) setIsActive(active);
+    if (saved.slug !== slug) setSlugValue(slug);
+  }
 
   useEffect(() => {
     if (state.success) toast.success(state.message || 'OK');
