@@ -130,6 +130,8 @@
     "backToHome": "Back to home"
   },
   "admin": {
+    "editingPausedTitle": "Editing is paused",
+    "editingPausedBody": "The site is temporarily showing data from March 2026. Editing will be available again once the full data is restored.",
     "title": "Administration",
     "backToSite": "Back to site",
     "dashboard": "Admin",

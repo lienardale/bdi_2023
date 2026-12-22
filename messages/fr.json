@@ -130,6 +130,8 @@
     "backToHome": "Retour à l'accueil"
   },
   "admin": {
+    "editingPausedTitle": "Modifications en pause",
+    "editingPausedBody": "Le site affiche temporairement des données de mars 2026. Les modifications seront de nouveau possibles une fois les données complètes restaurées.",
     "title": "Administration",
     "backToSite": "Retour au site",
     "dashboard": "Admin",

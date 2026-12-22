@@ -1,10 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('@/auth', () => ({
   auth: vi.fn(),
 }));
 
-import { getAdminEmails, isAdminEmail, requireAdmin, requireAdminApi } from '@/app/lib/auth-utils';
+import { getAdminEmails, isAdminEmail, requireAdmin, requireAdminApi, requireImportApi } from '@/app/lib/auth-utils';
 import { auth } from '@/auth';
 
 const mockAuth = vi.mocked(auth);
@@ -83,5 +83,35 @@ describe('requireAdminApi', () => {
     const result = await requireAdminApi();
     expect(result).toBeInstanceOf(Response);
     expect(result!.status).toBe(403);
+  });
+});
+
+describe('while admin editing is paused', () => {
+  beforeEach(() => {
+    vi.stubEnv('ADMIN_EDITING_PAUSED', 'true');
+    mockAuth.mockResolvedValue({
+      user: { role: 'admin', email: 'alienard.dev@gmail.com' },
+      expires: '',
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('blocks admin actions', async () => {
+    await expect(requireAdmin()).rejects.toThrow('Admin editing is paused');
+  });
+
+  it('blocks imports', async () => {
+    expect((await requireImportApi())?.status).toBe(503);
+  });
+
+  it('still allows read-only exports', async () => {
+    expect(await requireAdminApi()).toBeNull();
+  });
+
+  it('lets imports through again once lifted', async () => {
+    vi.stubEnv('ADMIN_EDITING_PAUSED', 'false');
+    expect(await requireImportApi()).toBeNull();
   });
 });

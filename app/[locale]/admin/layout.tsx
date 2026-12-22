@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { ArrowUturnLeftIcon, PowerIcon } from '@heroicons/react/24/outline';
 import { getTranslations, getLocale } from 'next-intl/server';
 import { brand } from '@/config/brand';
+import { isAdminEditingPaused } from '@/app/lib/auth-utils';
 import { fetchLegalPage } from '@/app/lib/data';
 import { resolveLegalTitle } from '@/app/lib/legal-page';
 
@@ -74,7 +75,14 @@ export default async function AdminLayout({
         </div>
       </div>
       <div className="grow bg-background p-6 md:overflow-y-auto md:p-12">
-        {children}
+        {isAdminEditingPaused() ? (
+          <div role="status" className="max-w-xl">
+            <h1 className="mb-4 text-2xl font-bold">{t('editingPausedTitle')}</h1>
+            <p>{t('editingPausedBody')}</p>
+          </div>
+        ) : (
+          children
+        )}
       </div>
     </div>
   );
