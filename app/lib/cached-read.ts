@@ -6,12 +6,13 @@ import { connection } from 'next/server';
 export const PUBLIC_CONTENT_TAG = 'public-content';
 
 /**
- * Admin writes expire the cache immediately, so this only bounds how long a
- * change made outside the app (SQL console, script) can stay invisible. It is
+ * Admin writes expire the cache immediately, but only their own deployment's.
+ * This bounds how long production can miss a change made elsewhere: in SQL, by
+ * a script, or from a preview (which shares the production database). It is
  * long on purpose: each expiry wakes the database, and the free plan's compute
  * allowance is what took the site down in autumn 2026.
  */
-const MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
+const MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 
 /** A new deployment may select other columns, so it never reads old entries. */
 const DEPLOYMENT = process.env.VERCEL_DEPLOYMENT_ID ?? 'local';

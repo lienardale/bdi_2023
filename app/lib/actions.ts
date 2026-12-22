@@ -78,7 +78,12 @@ async function resolveAndPersistEventCover(
   }
 
   if (cover !== original) {
-    await prisma.event.update({ where: { id: eventId }, data: { cover_url: cover } });
+    try {
+      await prisma.event.update({ where: { id: eventId }, data: { cover_url: cover } });
+    } catch (error) {
+      // The event itself is saved: throwing would skip the caller's cache expiry.
+      console.error('Persist event cover error:', error);
+    }
   }
 }
 
