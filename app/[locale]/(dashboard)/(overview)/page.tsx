@@ -5,7 +5,7 @@ import { bangers } from '@/app/ui/fonts';
 import { Suspense } from 'react';
 import { CardSkeleton } from '@/app/ui/skeletons';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { fetchActiveHighlights, fetchActiveInstagramPosts } from '@/app/lib/data';
+import { fetchActiveHighlights, fetchActiveInstagramPosts } from '@/app/lib/public-data';
 import { highlightsForDisplay } from '@/app/lib/highlights';
 import { brand } from '@/config/brand';
 

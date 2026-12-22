@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import prisma from '@/app/lib/prisma';
+import { PUBLIC_CONTENT_TAG } from '@/app/lib/cached-read';
 import { parseCsv } from '@/app/lib/csv';
 import { requireImportApi } from '@/app/lib/auth-utils';
 import { sanitizeUrl } from '@/app/lib/url-utils';
@@ -266,5 +268,8 @@ export async function POST(request: NextRequest) {
     console.error('Import error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
     return NextResponse.json({ error: 'Import failed', details: message }, { status: 500 });
+  } finally {
+    // Also after a failure: rows imported before it are already saved.
+    revalidateTag(PUBLIC_CONTENT_TAG, { expire: 0 });
   }
 }

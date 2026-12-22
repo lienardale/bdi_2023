@@ -364,5 +364,10 @@
     "inactive": "Inactive",
     "moveUp": "Monter",
     "moveDown": "Descendre"
+  },
+  "error": {
+    "title": "Site momentanément indisponible",
+    "description": "Nous n'arrivons pas à charger cette page pour le moment. Réessayez dans quelques minutes.",
+    "retry": "Réessayer"
   }
 }

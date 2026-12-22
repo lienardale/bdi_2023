@@ -1,4 +1,4 @@
-import { fetchBdById } from "@/app/lib/data";
+import { fetchBdById } from "@/app/lib/public-data";
 import { Link } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";

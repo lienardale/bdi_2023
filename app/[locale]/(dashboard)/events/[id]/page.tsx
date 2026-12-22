@@ -1,4 +1,4 @@
-import { fetchEventById } from "@/app/lib/data";
+import { fetchEventById } from "@/app/lib/public-data";
 import { Link } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 import { getTranslations, getLocale } from "next-intl/server";

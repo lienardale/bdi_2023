@@ -1,10 +1,11 @@
 'use server';
 
 import { z } from 'zod';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { getLocale } from 'next-intl/server';
 import prisma from './prisma';
+import { PUBLIC_CONTENT_TAG } from './cached-read';
 import { requireAdmin } from './auth-utils';
 import { sanitizeUrl, isValidFbEventUrl, isFacebookCdnUrl, parseFbEventId } from './url-utils';
 import { collectWizardAuthors, derivePublishingYear, prismaErrorMessage } from './wizard-helpers';
@@ -25,6 +26,11 @@ import {
 } from './highlights';
 import { fetchOgImage } from './enrichment/og-image';
 import { persistCoverToBlob } from './enrichment/cover-blob';
+
+/** Public reads are cached (see ./public-data): every write must expire them. */
+function expirePublicContent() {
+  updateTag(PUBLIC_CONTENT_TAG);
+}
 
 async function localizedPath(path: string): Promise<string> {
   const locale = await getLocale();
@@ -146,6 +152,7 @@ export async function createEvent(prevState: EventState, formData: FormData) {
 
   await resolveAndPersistEventCover(createdId, { fbEvent: fb_event, coverUrl: cover, autoScrape: true });
 
+  expirePublicContent();
   revalidatePath('/admin/events');
   revalidatePath('/events');
   redirect(await localizedPath('/admin/events'));
@@ -180,6 +187,7 @@ export async function updateEvent(id: string, prevState: EventState, formData: F
   // existing cover, so a manual cover is never clobbered).
   await resolveAndPersistEventCover(id, { fbEvent: fb_event, coverUrl: cover, autoScrape: true });
 
+  expirePublicContent();
   revalidatePath('/admin/events');
   revalidatePath('/events');
   return { success: true, message: 'Événement mis à jour.' };
@@ -194,6 +202,7 @@ export async function deleteEvent(id: string): Promise<void> {
   } catch (error) {
     console.error('Delete event error:', error);
   }
+  expirePublicContent();
   revalidatePath('/admin/events');
   revalidatePath('/events');
 }
@@ -280,6 +289,7 @@ export async function createBd(prevState: BdState, formData: FormData) {
     return { message: 'Erreur: impossible de créer la BD.' };
   }
 
+  expirePublicContent();
   revalidatePath('/admin/bds');
   revalidatePath('/bds');
   redirect(await localizedPath('/admin/bds'));
@@ -346,6 +356,7 @@ export async function updateBd(id: string, prevState: BdState, formData: FormDat
     return { message: 'Erreur: impossible de mettre à jour la BD.' };
   }
 
+  expirePublicContent();
   revalidatePath('/admin/bds');
   revalidatePath('/bds');
   return { success: true, message: 'BD mise à jour.' };
@@ -361,6 +372,7 @@ export async function deleteBd(id: string): Promise<void> {
   } catch (error) {
     console.error('Delete BD error:', error);
   }
+  expirePublicContent();
   revalidatePath('/admin/bds');
   revalidatePath('/bds');
 }
@@ -410,6 +422,7 @@ export async function createAuthor(prevState: AuthorState, formData: FormData) {
     return { message: 'Erreur: impossible de créer l\'auteur·ice.' };
   }
 
+  expirePublicContent();
   revalidatePath('/admin/authors');
   revalidatePath('/authors');
   redirect(await localizedPath('/admin/authors'));
@@ -445,6 +458,7 @@ export async function updateAuthor(id: string, prevState: AuthorState, formData:
     return { message: 'Erreur: impossible de mettre à jour l\'auteur·ice.' };
   }
 
+  expirePublicContent();
   revalidatePath('/admin/authors');
   revalidatePath('/authors');
   return { success: true, message: 'Auteur·ice mis·e à jour.' };
@@ -459,6 +473,7 @@ export async function deleteAuthor(id: string): Promise<void> {
   } catch (error) {
     console.error('Delete author error:', error);
   }
+  expirePublicContent();
   revalidatePath('/admin/authors');
   revalidatePath('/authors');
 }
@@ -496,6 +511,7 @@ export async function createPublisher(prevState: PublisherState, formData: FormD
     return { message: 'Erreur: impossible de créer la maison d\'édition.' };
   }
 
+  expirePublicContent();
   revalidatePath('/admin/publishers');
   redirect(await localizedPath('/admin/publishers'));
 }
@@ -521,6 +537,7 @@ export async function updatePublisher(id: string, prevState: PublisherState, for
     return { message: 'Erreur: impossible de mettre à jour la maison d\'édition.' };
   }
 
+  expirePublicContent();
   revalidatePath('/admin/publishers');
   return { success: true, message: 'Maison d\'édition mise à jour.' };
 }
@@ -536,6 +553,7 @@ export async function deletePublisher(id: string): Promise<void> {
   } catch (error) {
     console.error('Delete publisher error:', error);
   }
+  expirePublicContent();
   revalidatePath('/admin/publishers');
 }
 
@@ -575,6 +593,7 @@ export async function createGenre(prevState: GenreState, formData: FormData) {
     return { message: 'Erreur: impossible de créer le genre.' };
   }
 
+  expirePublicContent();
   revalidatePath('/admin/genres');
   revalidatePath('/bds');
   redirect(await localizedPath('/admin/genres'));
@@ -608,6 +627,7 @@ export async function updateGenre(id: string, prevState: GenreState, formData: F
     return { message: 'Erreur: impossible de mettre à jour le genre.' };
   }
 
+  expirePublicContent();
   revalidatePath('/admin/genres');
   revalidatePath('/bds');
   return { success: true, message: 'Genre mis à jour.' };
@@ -621,6 +641,7 @@ export async function deleteGenre(id: string): Promise<void> {
   } catch (error) {
     console.error('Delete genre error:', error);
   }
+  expirePublicContent();
   revalidatePath('/admin/genres');
   revalidatePath('/bds');
 }
@@ -849,6 +870,7 @@ export async function createEventWithRelations(
     await prisma.wizardDraft.delete({ where: { id: draftId } }).catch(() => {});
   }
 
+  expirePublicContent();
   revalidatePath('/admin/drafts');
   revalidatePath('/admin/events');
   revalidatePath('/events');
@@ -927,6 +949,7 @@ export async function deleteWizardDraft(id: string): Promise<void> {
  * change used to leave the public home page stale.
  */
 function revalidateAdminHome() {
+  expirePublicContent();
   revalidatePath('/[locale]/admin/home', 'page');
   // Route groups are not part of the URL, so the home page's
   // `(dashboard)/(overview)` collapses to the bare locale segment.
@@ -1068,6 +1091,7 @@ const SLUG_ERROR_MESSAGES: Record<SlugError, string> = {
 // flushes every slug, which matters when the admin has just renamed it.
 // Activation moves a link in the side nav, which is part of the layout.
 function revalidateLegal() {
+  expirePublicContent();
   revalidatePath('/[locale]/admin/legal', 'page');
   revalidatePath('/[locale]/[legalSlug]', 'page');
   revalidatePath('/[locale]', 'layout');
@@ -1192,6 +1216,7 @@ export type ContactSectionState = {
 };
 
 function revalidateContact() {
+  expirePublicContent();
   revalidatePath('/[locale]/admin/contact', 'page');
   revalidatePath('/[locale]/contact', 'page');
 }

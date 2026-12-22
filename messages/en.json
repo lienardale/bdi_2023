@@ -364,5 +364,10 @@
     "inactive": "Inactive",
     "moveUp": "Move up",
     "moveDown": "Move down"
+  },
+  "error": {
+    "title": "Site temporarily unavailable",
+    "description": "We can't load this page right now. Please try again in a few minutes.",
+    "retry": "Try again"
   }
 }

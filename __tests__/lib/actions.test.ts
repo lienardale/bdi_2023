@@ -3,6 +3,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // Mock next/cache before imports
 vi.mock('next/cache', () => ({
   revalidatePath: vi.fn(),
+  updateTag: vi.fn(),
+  unstable_cache: vi.fn(),
   unstable_noStore: vi.fn(),
 }));
 
@@ -88,7 +90,7 @@ import {
 import { auth } from '@/auth';
 import prisma from '@/app/lib/prisma';
 import { redirect } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { getLocale } from 'next-intl/server';
 
 const mockAuth = vi.mocked(auth);
@@ -343,6 +345,7 @@ describe('Server Actions', () => {
         data: expect.objectContaining({ name: 'Updated' }),
       });
       expect(revalidatePath).toHaveBeenCalledWith('/admin/events');
+      expect(updateTag).toHaveBeenCalledWith('public-content');
     });
 
     it('updateBd syncs author, event and genre relationships', async () => {
@@ -392,6 +395,7 @@ describe('Server Actions', () => {
       expect(prisma.authorEvent.deleteMany).toHaveBeenCalledWith({ where: { eventId: 'event-id' } });
       expect(prisma.event.delete).toHaveBeenCalledWith({ where: { id: 'event-id' } });
       expect(revalidatePath).toHaveBeenCalledWith('/admin/events');
+      expect(updateTag).toHaveBeenCalledWith('public-content');
     });
 
     it('deleteBd removes author, event and genre relations first', async () => {
@@ -482,6 +486,7 @@ describe('Server Actions', () => {
       });
       expect(prisma.publisher.delete).toHaveBeenCalledWith({ where: { id: 'pub-id' } });
       expect(revalidatePath).toHaveBeenCalledWith('/admin/publishers');
+      expect(updateTag).toHaveBeenCalledWith('public-content');
     });
   });
 
