@@ -90,11 +90,11 @@ export type Brand = {
   instagramHandle: string;
   /** Public domain, e.g. "cmarseillebd.fr". Not used for routing. */
   domain: string;
-  publisher: Publisher;
   /** iCalendar PRODID string. */
   icsPRODID: string;
   /** Suffix used to build iCalendar UIDs, e.g. "bdi" or "cmbd". */
   icsUidSuffix: string;
+  publisher: Publisher;
   assets: BrandAssets;
   /**
    * How the home hero banner renders:
