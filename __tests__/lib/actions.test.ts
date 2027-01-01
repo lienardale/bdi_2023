@@ -521,7 +521,7 @@ describe('Server Actions', () => {
     });
   });
 
-  // The legal page's name and URL are admin-editable, so the action is what
+  // The charter's name and URL are admin-editable, so the action is what
   // stands between an admin's typing and the public route.
   describe('saveLegalPage', () => {
     const LEGAL_DEFAULTS: Record<string, string> = {

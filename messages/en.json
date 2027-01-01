@@ -22,7 +22,7 @@
     "noData": "No data available.",
     "contact": "Contact",
     "publishers": "Publishers",
-    "legal": "Legal notice"
+    "legal": "Code of conduct"
   },
   "home": {
     "title": "Home",
@@ -152,7 +152,7 @@
     "genres": "Genres",
     "exportGenres": "Export genres",
     "contact": "Contact",
-    "legal": "Legal notice"
+    "legal": "Code of conduct"
   },
   "adminHome": {
     "title": "Home page",
@@ -252,8 +252,8 @@
     "authorCount": "{count} author(s)"
   },
   "legal": {
-    "title": "Legal notice",
-    "empty": "The legal notice has not been written yet."
+    "title": "Code of conduct",
+    "empty": "This page has not been written yet."
   },
   "legalNotice": {
     "title": "Legal notice",
@@ -281,7 +281,7 @@
     "dataRights": "You can ask to see, correct or delete your data, including an author page, through the <contact>Contact page</contact>. You can also complain to the <cnil>CNIL</cnil>, the French data protection authority."
   },
   "adminLegal": {
-    "title": "Legal notice",
+    "title": "Code of conduct",
     "description": "Name the page, write its content and choose whether it is visible on the site.",
     "helpTitle": "How it works",
     "helpVisibility": "While the page is hidden it does not appear in the menu and its address returns a 404.",
@@ -298,9 +298,9 @@
     "nowHidden": "The page is now hidden.",
     "titleFr": "Page title (French)",
     "titleEn": "Page title (English)",
-    "titleHelp": "Leave empty to use \"Legal notice\".",
+    "titleHelp": "Leave empty to use \"Code of conduct\".",
     "titleEnHelp": "Optional. Leave empty to show the French title to English visitors.",
-    "titlePlaceholder": "Legal notice",
+    "titlePlaceholder": "Code of conduct",
     "slug": "Page address",
     "slugPreview": "The page will be available at",
     "slugHelp": "Lowercase letters, digits and hyphens.",

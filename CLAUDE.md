@@ -147,13 +147,13 @@ All routes are i18n-aware under `[locale]` (fr/en, default: fr).
 - `publishers/`, `publishers/[id]`
 - `contact` — brand-driven email, Facebook, Instagram cards.
 - `mentions-legales` — the legal notice French law requires. Publisher: `publisher` in `config/brand/<id>.ts`. Host: `config/hosting.ts`, the only file to change when the sites move. `/legal` and `/legal-notice` lead there.
-- `[legalSlug]` — one page whose title, address and text are edited in `/admin/legal` (BDI's charter). Not the legal notice.
+- `[legalSlug]` — the charter: how people should behave at the events. Title, address and text are edited in `/admin/legal`. It is not legal content: `LegalPage` and `legal` are only its first name in the code.
 
 **Admin pages** — `/admin/` (protected, Google OAuth + email whitelist):
 - CRUD for events, BDs, authors, publishers, genres
 - `admin/import-export` — CSV import/export
 - `admin/home` — the editable home page sections as tabs: Highlights (`?section=highlights`, with `admin/home/highlights/create` and `.../[id]/edit`) and Instagram posts (`?section=instagram`)
-- `admin/contact`, `admin/legal` — contact cards and the legal page
+- `admin/contact`, `admin/legal` — contact cards and the charter
 - `admin/events/create` — multi-step new-event wizard
 
 **API routes** — `app/api/`: NextAuth handlers, event ICS, admin CSV export/import, `health`.

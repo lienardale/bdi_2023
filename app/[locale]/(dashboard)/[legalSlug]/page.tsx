@@ -6,9 +6,10 @@ import { fetchLegalPage } from '@/app/lib/public-data';
 import { LEGAL_NOTICE_ALIASES, resolveLegalTitle } from '@/app/lib/legal-page';
 
 /**
- * The admin-managed page, BDI's charter for instance. Its title and its URL
+ * The charter: how people should behave at the events. Its title and its URL
  * segment both live in the database so it can be renamed from the back office.
- * The legal notice itself is a fixed page, /mentions-legales.
+ * It is not legal content, although the code and the database call it "legal",
+ * its first name. The legal notice is a fixed page, /mentions-legales.
  *
  * A dynamic segment at the top of the (dashboard) group is what makes that
  * possible. Static siblings (/events, /bds, …) still win the match, so this only

@@ -22,7 +22,7 @@
     "noData": "Pas de données disponibles.",
     "contact": "Contact",
     "publishers": "Maisons d'Édition",
-    "legal": "Mentions légales"
+    "legal": "Charte de bonne conduite"
   },
   "home": {
     "title": "Accueil",
@@ -152,7 +152,7 @@
     "genres": "Genres",
     "exportGenres": "Exporter les genres",
     "contact": "Contact",
-    "legal": "Mentions légales"
+    "legal": "Charte de bonne conduite"
   },
   "adminHome": {
     "title": "Page d'accueil",
@@ -252,8 +252,8 @@
     "authorCount": "{count} auteur·ice(s)"
   },
   "legal": {
-    "title": "Mentions légales",
-    "empty": "Le contenu des mentions légales n'a pas encore été rédigé."
+    "title": "Charte de bonne conduite",
+    "empty": "Le contenu de cette page n'a pas encore été rédigé."
   },
   "legalNotice": {
     "title": "Mentions légales",
@@ -281,7 +281,7 @@
     "dataRights": "Vous pouvez demander à consulter, corriger ou supprimer vos données, y compris une fiche d'auteur·ice, par la <contact>page Contact</contact>. Vous pouvez aussi adresser une réclamation à la <cnil>CNIL</cnil>."
   },
   "adminLegal": {
-    "title": "Mentions légales",
+    "title": "Charte de bonne conduite",
     "description": "Nommez la page, rédigez son contenu et choisissez si elle est visible sur le site.",
     "helpTitle": "Comment ça marche",
     "helpVisibility": "Tant que la page est masquée, elle n'apparaît pas dans le menu et son adresse renvoie une erreur 404.",
@@ -298,9 +298,9 @@
     "nowHidden": "La page est maintenant masquée.",
     "titleFr": "Titre de la page (français)",
     "titleEn": "Titre de la page (anglais)",
-    "titleHelp": "Laissez vide pour utiliser « Mentions légales ».",
+    "titleHelp": "Laissez vide pour utiliser « Charte de bonne conduite ».",
     "titleEnHelp": "Facultatif. Laissez vide pour afficher le titre français aux visiteurs anglophones.",
-    "titlePlaceholder": "Mentions légales",
+    "titlePlaceholder": "Charte de bonne conduite",
     "slug": "Adresse de la page",
     "slugPreview": "La page sera accessible à l'adresse",
     "slugHelp": "Lettres minuscules, chiffres et tirets.",
