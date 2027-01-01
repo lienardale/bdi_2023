@@ -5,5 +5,37 @@
     "app/api/admin/import/route.ts": {
       "maxDuration": 60
     }
-  }
+  },
+  "routes": [
+    {
+      "src": "^/(?:api|(?:(?:fr|en)/)?(?:login|admin))(?:/.*)?$",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:meta-webindexer|meta-externalagent).*"
+        }
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "^/.*$",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:meta-webindexer|meta-externalagent).*"
+        },
+        {
+          "type": "header",
+          "key": "next-router-prefetch"
+        }
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    }
+  ]
 }
