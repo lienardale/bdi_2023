@@ -16,7 +16,7 @@ import { routing } from '@/i18n/routing';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // The reads of the /bds page, with the same arguments (they are the cache
   // key), so the site map reuses its cached copy and adds no database query.
-  const [events, bds, authors, publishers, legalPage] = await Promise.all([
+  const [events, bds, authors, publishers, charter] = await Promise.all([
     fetchEventOptions(),
     fetchFilteredBds('', {}, undefined, undefined),
     fetchAuthorOptions(),
@@ -31,7 +31,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/authors',
     '/publishers',
     '/contact',
-    ...(legalPage?.active ? [`/${legalPage.slug}`] : []),
+    '/mentions-legales',
+    ...(charter?.active ? [`/${charter.slug}`] : []),
     ...events.map(({ id }) => `/events/${id}`),
     ...bds.map(({ id }) => `/bds/${id}`),
     ...authors.map(({ id }) => `/authors/${id}`),

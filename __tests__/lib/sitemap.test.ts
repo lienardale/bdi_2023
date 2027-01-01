@@ -12,9 +12,9 @@ vi.mock('@/app/lib/public-data', () => ({
 // next-intl's links do not load outside Next.js.
 vi.mock('next-intl/navigation', () => ({ createNavigation: () => ({}) }));
 
-const PATHS = ['', '/events', '/bds', '/authors', '/publishers', '/contact', '/events/e1', '/bds/b1', '/authors/a1', '/publishers/p1'];
+const PATHS = ['', '/events', '/bds', '/authors', '/publishers', '/contact', '/mentions-legales', '/events/e1', '/bds/b1', '/authors/a1', '/publishers/p1'];
 
-const legalPage = { slug: 'chartes', titleFr: null, titleEn: null, contentFr: null, contentEn: null };
+const charter = { slug: 'chartes', titleFr: null, titleEn: null, contentFr: null, contentEn: null };
 
 beforeEach(() => {
   vi.resetModules(); // the brand is read from the environment on import
@@ -45,14 +45,14 @@ describe.each([
     ]);
   });
 
-  it('has the legal page only once it is active, at its own address', async () => {
-    const legalUrls = async () => (await sitemap()).map(({ url }) => url).filter((url) => url.includes('chartes'));
+  it('has the charter only once it is active, at its own address', async () => {
+    const charterUrls = async () => (await sitemap()).map(({ url }) => url).filter((url) => url.includes('chartes'));
 
-    vi.mocked(fetchLegalPage).mockResolvedValue({ ...legalPage, active: false });
-    expect(await legalUrls()).toEqual([]);
+    vi.mocked(fetchLegalPage).mockResolvedValue({ ...charter, active: false });
+    expect(await charterUrls()).toEqual([]);
 
-    vi.mocked(fetchLegalPage).mockResolvedValue({ ...legalPage, active: true });
-    expect(await legalUrls()).toEqual([`${site}/fr/chartes`, `${site}/en/chartes`]);
+    vi.mocked(fetchLegalPage).mockResolvedValue({ ...charter, active: true });
+    expect(await charterUrls()).toEqual([`${site}/fr/chartes`, `${site}/en/chartes`]);
   });
 
   it('is announced in robots.txt', async () => {
