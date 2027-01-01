@@ -1,23 +1,21 @@
 import type { MetadataRoute } from 'next';
 
 /**
- * Meta's AI crawlers made about four in five of BDI's requests in late December
- * 2026. Blocking them can keep the sites out of Meta AI's answers. Link previews
- * on Facebook come from another crawler, `facebookexternalhit`: leave it allowed.
+ * Search and filter URLs multiply without end; crawlers get the plain pages.
+ *
+ * Meta's AI crawlers are named because they kept requesting `/api/` while the
+ * rules were only given to `*`. On Vercel, the `routes` in vercel.json also
+ * refuse them there and on sign-in and admin pages, and refuse any preload they
+ * make: in December 2026, preloads were nine in ten of their requests, and they
+ * made about four in five of BDI's.
  */
-const META_AI_CRAWLERS = ['meta-webindexer', 'meta-externalagent'];
-
-/** Search and filter URLs multiply without end; crawlers get the plain pages. */
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      {
-        userAgent: '*',
-        // Scripts, styles and resized images carry query strings but are needed to render.
-        allow: '/_next/',
-        disallow: ['/api/', '/*/admin', '/*/login', '/*?*'],
-      },
-      { userAgent: META_AI_CRAWLERS, disallow: '/' },
-    ],
+    rules: {
+      userAgent: ['*', 'meta-webindexer', 'meta-externalagent'],
+      // Scripts, styles and resized images carry query strings but are needed to render.
+      allow: '/_next/',
+      disallow: ['/api/', '/*/admin', '/*/login', '/*?*'],
+    },
   };
 }
