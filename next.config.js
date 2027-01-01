@@ -7,6 +7,8 @@ const BRAND = process.env.BRAND ?? 'bdi';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The Docker image runs the standalone server (see Dockerfile).
+  output: 'standalone',
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'covers.openlibrary.org' },

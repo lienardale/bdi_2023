@@ -88,6 +88,27 @@ npm run test:integration   # vitest integration suite (honors TEST_BASE_URL, def
 
 `scripts/test-db.sh [--seed]` is the underlying helper — it always targets `localhost`, never the remote DB.
 
+## Docker images (VPS)
+
+The sites still run on Vercel. The same code also builds the images for a VPS (Caddy, Postgres 18, one container per site), so **every change must work on both**.
+
+`Dockerfile` has two targets, built once per brand (`BRAND` and `NEXT_PUBLIC_BRAND` build arguments, which must match): `runner` is the site on port 3000, `migrate` runs `prisma migrate deploy` and exits. Neither needs a database or a secret to build. Test them as the server runs them, against a throwaway Postgres:
+
+```bash
+docker build --build-arg BRAND=bdi --target runner -t bdi:local .
+docker build --build-arg BRAND=bdi --target migrate -t bdi-migrate:local .
+scripts/smoke-image.sh bdi local
+```
+
+CI does this for both brands on every PR. On `main` the `deploy` job then sends the tested images over SSH, but only when the repository variable `VPS_DEPLOY` is `true`.
+
+Off Vercel:
+- `AUTH_URL` is required, set to the public address. Without it Auth.js sends Google a `https://0.0.0.0:3000` callback and sign-in fails.
+- `COVERS_DIR` is the folder for event covers, instead of Vercel Blob. Caddy serves it at `/media/covers/`. File names contain a hash of the content, because browsers keep them for a year.
+- `VERCEL_DEPLOYMENT_ID` is set to the commit SHA in the image, for the keys in `cached-read.ts`.
+- The page cache is emptied at each start: Next.js keeps track of expired tags in memory only.
+- `GET /api/health` never queries the database: on Vercel an uptime check would keep Neon awake.
+
 ## Dependencies and security
 
 - `renovate.json`: patch and minor updates merge by themselves after 7 days with green CI; majors, 0.x minors and the framework, database and auth packages wait for a person. Version caps are explained in that file.
@@ -133,7 +154,7 @@ All routes are i18n-aware under `[locale]` (fr/en, default: fr).
 - `admin/contact`, `admin/legal` — contact cards and the legal page
 - `admin/events/create` — multi-step new-event wizard
 
-**API routes** — `app/api/`: NextAuth handlers, event ICS, admin CSV export/import.
+**API routes** — `app/api/`: NextAuth handlers, event ICS, admin CSV export/import, `health`.
 
 ### Key lib files (`app/lib/`)
 
