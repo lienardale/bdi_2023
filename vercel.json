@@ -13,7 +13,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(?:meta-webindexer|meta-externalagent).*"
+          "value": ".*(?:meta-webindexer|meta-externalagent|OAI-SearchBot).*"
         }
       ],
       "mitigate": {
@@ -26,7 +26,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(?:meta-webindexer|meta-externalagent).*"
+          "value": ".*(?:meta-webindexer|meta-externalagent|OAI-SearchBot).*"
         },
         {
           "type": "header",
