@@ -4,7 +4,7 @@ import prisma from '@/app/lib/prisma';
 import { PUBLIC_CONTENT_TAG } from '@/app/lib/cached-read';
 import { parseCsv } from '@/app/lib/csv';
 import { requireImportApi } from '@/app/lib/auth-utils';
-import { sanitizeUrl } from '@/app/lib/url-utils';
+import { sanitizeCoverUrl, sanitizeUrl } from '@/app/lib/url-utils';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 const MAX_ROWS = 500;
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
           hour: row.hour || null,
           place: row.place || null,
           fb_event: sanitizeUrl(row.fb_event),
-          cover_url: sanitizeUrl(row.cover_url),
+          cover_url: sanitizeCoverUrl(row.cover_url),
         };
         await prisma.event.upsert({
           where: { name: row.name },
