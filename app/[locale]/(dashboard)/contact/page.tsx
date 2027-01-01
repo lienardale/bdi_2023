@@ -12,6 +12,11 @@ import {
   CONTACT_ICON_STYLES,
 } from '@/app/ui/contact/section-icons';
 
+// Built on the first visit, then served by the CDN: no server to start. An admin
+// edit drops it, like all entries tagged with the public content.
+export const generateStaticParams = () => [];
+export const revalidate = 604800;
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('contact');
   return { title: t('title') };

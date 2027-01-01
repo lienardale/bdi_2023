@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { connection } from 'next/server';
 import {
   fetchAuthorOptions,
   fetchEventOptions,
@@ -14,11 +15,10 @@ import { routing } from '@/i18n/routing';
  * record when a book, author, event or publisher changed.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // The reads of the /bds page, with the same arguments (they are the cache
-  // key), so the site map reuses its cached copy and adds no database query.
+  await connection(); // not during the build, which has no database
   const [events, bds, authors, publishers, legalPage] = await Promise.all([
     fetchEventOptions(),
-    fetchFilteredBds('', {}, undefined, undefined),
+    fetchFilteredBds(''),
     fetchAuthorOptions(),
     fetchPublishers(),
     fetchLegalPage(),

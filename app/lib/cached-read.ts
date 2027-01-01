@@ -30,7 +30,8 @@ const insideCachedRead = new AsyncLocalStorage<true>();
 
 /**
  * Keeps a database read out of the build's prerendering. `connection()` throws
- * inside `unstable_cache`, where `cachedContent` has already awaited it.
+ * inside `unstable_cache`. Whatever uses `cachedContent` must not be prerendered
+ * during the build, where there is no database: see the pages' `generateStaticParams`.
  */
 export async function requestTime(): Promise<void> {
   if (!insideCachedRead.getStore()) await connection();
@@ -117,7 +118,6 @@ export function cachedContent<R extends Reads>(name: string, reads: R): Content<
 
   // `cache`: the layout and the page both ask, one lookup answers the request.
   const currentStamp = cache(async () => {
-    await connection();
     const asked = performance.now();
     const renew = async () => {
       // Requests that find no stamp at the same moment take the same new one.
