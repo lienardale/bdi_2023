@@ -11,6 +11,14 @@ export const bdi: Brand = {
   instagramUrl: 'https://www.instagram.com/labandedesidees/',
   instagramHandle: '@labandedesidees',
   domain: 'bdi.fr',
+  publisher: {
+    name: 'TODO-OWNER',
+    form: { fr: 'Association', en: 'Non-profit association' },
+    address: 'TODO-OWNER',
+    phone: 'TODO-OWNER',
+    rna: 'TODO-OWNER',
+    publicationDirector: 'TODO-OWNER',
+  },
   icsPRODID: '-//BDI//Bande des Idées//FR',
   icsUidSuffix: 'bdi',
   assets: {

@@ -46,6 +46,24 @@ export type HighlightFeature = {
   cta: Record<Locale, string>;
 };
 
+/**
+ * Who publishes the site, as French law makes /mentions-legales say (LCEN,
+ * article 1-1). `TODO-OWNER` is shown as is until the owner gives the value.
+ */
+export type Publisher = {
+  /** Exact declared name. */
+  name: string;
+  /** Legal form, e.g. an association. */
+  form: Record<Locale, string>;
+  /** Registered office. */
+  address: string;
+  phone: string;
+  /** RNA number of an association. Optional: the law does not ask for it. */
+  rna?: string;
+  /** For an association, its legal representative. */
+  publicationDirector: string;
+};
+
 export type BrandAssets = {
   /** Path under /public (e.g. "/brands/bdi/logo.jpg"). */
   logo: string;
@@ -72,6 +90,7 @@ export type Brand = {
   instagramHandle: string;
   /** Public domain, e.g. "cmarseillebd.fr". Not used for routing. */
   domain: string;
+  publisher: Publisher;
   /** iCalendar PRODID string. */
   icsPRODID: string;
   /** Suffix used to build iCalendar UIDs, e.g. "bdi" or "cmbd". */

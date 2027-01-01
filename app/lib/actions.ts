@@ -1085,7 +1085,7 @@ export type LegalPageState = {
 const SLUG_ERROR_MESSAGES: Record<SlugError, string> = {
   empty: 'Indiquez une adresse pour la page.',
   invalid:
-    'Adresse invalide : utilisez au moins deux lettres minuscules, chiffres ou tirets (ex. "mentions-legales").',
+    'Adresse invalide : utilisez au moins deux lettres minuscules, chiffres ou tirets (ex. "charte").',
   tooLong: `Adresse trop longue (${LEGAL_PAGE_MAX.slug} caractères maximum).`,
   reserved: 'Cette adresse est déjà utilisée par une autre page du site.',
 };

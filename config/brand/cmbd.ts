@@ -11,6 +11,14 @@ export const cmbd: Brand = {
   instagramUrl: 'https://www.instagram.com/cmarseillebd/',
   instagramHandle: '@cmarseillebd',
   domain: 'cmarseillebd.fr',
+  publisher: {
+    name: 'TODO-OWNER',
+    form: { fr: 'TODO-OWNER', en: 'TODO-OWNER' },
+    address: 'TODO-OWNER',
+    phone: 'TODO-OWNER',
+    rna: 'TODO-OWNER',
+    publicationDirector: 'TODO-OWNER',
+  },
   icsPRODID: "-//CMBD//C'est Marseille BD//FR",
   icsUidSuffix: 'cmbd',
   assets: {

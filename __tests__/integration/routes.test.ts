@@ -76,14 +76,24 @@ describe.skipIf(SKIP)('Dashboard pages (public)', () => {
     },
   );
 
-  // The legal page is hidden until an admin activates it, which is the state a
-  // freshly migrated database is in. /legal is also the slug it ships with.
-  it('GET /fr/legal returns 404 while the page is inactive', async () => {
-    const res = await fetchRoute('/fr/legal');
-    expect(res.status).toBe(404);
+  it.each(['/fr/mentions-legales', '/en/mentions-legales'])('GET %s returns 200', async (path) => {
+    const res = await fetchRoute(path);
+    expect(res.status).toBe(200);
   });
 
-  // The legal page is served by a dynamic segment at the top of the (dashboard)
+  // The admin-managed page is hidden in a freshly migrated database, and /legal
+  // is the slug it ships with: until an admin activates it, /legal is free.
+  it.each([
+    ['/mentions-legales', '/fr/mentions-legales'],
+    ['/fr/legal', '/fr/mentions-legales'],
+    ['/en/legal-notice', '/en/mentions-legales'],
+  ])('GET %s leads to %s', async (path, target) => {
+    const res = await fetchRoute(path);
+    expect(res.status).toBe(307);
+    expect(new URL(res.headers.get('location') ?? '', BASE_URL).pathname).toBe(target);
+  });
+
+  // The admin-managed page is served by a dynamic segment at the top of the (dashboard)
   // group, so it sees every otherwise-unmatched single-segment URL. Those must
   // still 404 rather than render it.
   it('GET /fr/<unknown> returns 404', async () => {

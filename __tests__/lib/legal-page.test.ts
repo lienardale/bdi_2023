@@ -48,7 +48,7 @@ describe('normalizeSlug', () => {
 describe('validateSlug', () => {
   it('accepts a normal slug', () => {
     expect(validateSlug('chartes')).toBeNull();
-    expect(validateSlug('mentions-legales')).toBeNull();
+    expect(validateSlug('nos-chartes')).toBeNull();
     expect(validateSlug('cgu2026')).toBeNull();
   });
 
@@ -74,6 +74,7 @@ describe('validateSlug', () => {
   it('rejects a slug an existing route would swallow', () => {
     expect(validateSlug('events')).toBe('reserved');
     expect(validateSlug('admin')).toBe('reserved');
+    expect(validateSlug('mentions-legales')).toBe('reserved');
   });
 });
 

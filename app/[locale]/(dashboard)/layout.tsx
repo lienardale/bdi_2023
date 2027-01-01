@@ -1,6 +1,10 @@
+import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/routing';
 import SideNav from '@/app/ui/home/sidenav';
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const t = await getTranslations('legalNotice');
+
   return (
     <div className="flex h-screen flex-col md:flex-row md:overflow-hidden">
       <a
@@ -12,7 +16,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <div className="w-full flex-none md:w-64">
         <SideNav />
       </div>
-      <main id="main-content" className="grow bg-background p-6 md:overflow-y-auto md:p-12">{children}</main>
+      <main id="main-content" className="grow bg-background p-6 md:overflow-y-auto md:p-12">
+        {children}
+        <footer className="mt-12 text-xs text-muted-foreground">
+          <Link href="/mentions-legales" className="hover:underline">
+            {t('title')}
+          </Link>
+        </footer>
+      </main>
     </div>
   );
 }

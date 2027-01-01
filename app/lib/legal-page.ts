@@ -6,8 +6,14 @@ export const LEGAL_PAGE_MAX = {
   title: 120,
 } as const;
 
-/** The URL the page shipped on before the slug became editable. */
-export const LEGAL_LEGACY_SLUG = 'legal';
+/** The slug a new database gives the page. */
+export const LEGAL_DEFAULT_SLUG = 'legal';
+
+/**
+ * Other addresses people and bots try for the legal notice. They lead to
+ * /mentions-legales, unless an admin has given one of them to this page.
+ */
+export const LEGAL_NOTICE_ALIASES: readonly string[] = ['legal', 'legal-notice'];
 
 /**
  * Slugs the page can never take.
@@ -31,6 +37,7 @@ export const RESERVED_SLUGS: readonly string[] = [
   'forbidden',
   'fr',
   'login',
+  'mentions-legales',
   'publishers',
 ];
 
