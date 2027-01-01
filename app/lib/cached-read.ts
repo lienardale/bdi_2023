@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 import { unstable_cache } from 'next/cache';
-import { connection } from 'next/server';
+import { after, connection } from 'next/server';
 import { cache } from 'react';
 
 /** Every cached public read carries this tag; admin writes expire it. */
@@ -15,6 +15,13 @@ export const PUBLIC_CONTENT_TAG = 'public-content';
  * allowance is what took the site down in autumn 2026.
  */
 const MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+
+/**
+ * How long a server instance trusts its memory before asking the cache again.
+ * Edits do not wait for this; it only lets `MAX_AGE_SECONDS` apply on a server
+ * that runs for weeks.
+ */
+const KEEP_IN_MEMORY_MS = 6 * 60 * 60 * 1000;
 
 /** A new deployment may select other columns, so it never reads old entries. */
 const DEPLOYMENT = process.env.VERCEL_DEPLOYMENT_ID ?? 'local';
@@ -49,75 +56,84 @@ export function deserialize<T>(text: string): T {
 }
 
 type Reads = Record<string, () => Promise<unknown>>;
-type Content<R extends Reads> = { [Key in keyof R]: Awaited<ReturnType<R[Key]>> };
+type Content<R extends Reads> = { [Key in keyof R]: () => Promise<Awaited<ReturnType<R[Key]>>> };
 
 /**
- * Cache everything the public pages show, read from the database in one go.
+ * Cache everything the public pages show, in a few parts read together.
  *
  * Neon bills a wake-up as five minutes however small the query. Cached page by
  * page, a crawler opening 1,100 pages kept it awake for hours after each
- * deployment or admin edit. Read together, one wake-up fills the whole cache.
+ * deployment or admin edit. Now a visitor waits only for the parts of their own
+ * page, and the others are read right after, while the database is awake.
  *
  * Two kinds of entries, because Vercel counts cache reads per 8 KB:
- * - a version, tiny, looked up on every call;
- * - the content of that version, one entry per key of `reads` (an entry may
- *   not exceed 2 MB), looked up once per server instance, then kept in memory.
+ * - a stamp, tiny, looked up once per request and renewed by every edit;
+ * - the parts under that stamp (an entry may not exceed 2 MB), looked up once
+ *   per server instance, then kept in memory.
  *
- * The result is shared between requests: callers must not modify it.
+ * The stamp is renewed before the database is read, so a read that was under
+ * way during an edit is stored under the old stamp and never shown again.
+ *
+ * The results are shared between requests: callers must not modify them.
  */
-export function cachedContent<R extends Reads>(name: string, reads: R): () => Promise<Content<R>> {
+export function cachedContent<R extends Reads>(name: string, reads: R): Content<R> {
   const keys = Object.keys(reads);
-  const options = { tags: [PUBLIC_CONTENT_TAG], revalidate: MAX_AGE_SECONDS };
-  const readParts = async (wanted: string[]) =>
-    new Map(await Promise.all(wanted.map(async (key) => [key, serialize(await reads[key]())] as const)));
+  const tags = [PUBLIC_CONTENT_TAG];
+  const held = new Map<string, { stamp: string; since: number; value: Promise<unknown> }>();
+  let renewed = { stamp: '', at: -1 };
+  /** Stamps for which this instance had to query the database. */
+  const queried = new Set<string>();
 
-  // What the latest version was made from, until it is stored under that version.
-  let unsaved: { version: string; parts: Map<string, string> } | undefined;
-  let held: { version: string; content: Promise<Content<R>> } | undefined;
-
-  // A version only exists once its content has been read. While the database is
-  // down, the expired version and its content therefore keep being served.
-  const cachedVersion = unstable_cache(
-    () =>
-      insideCachedRead.run(true, async () => {
-        const parts = await readParts(keys);
-        const version = randomUUID();
-        unsaved = { version, parts };
-        return version;
-      }),
-    [name, 'version', DEPLOYMENT],
-    options,
-  );
-
+  // Past its age, a part is still served while the database is read again, and
+  // it stays if the database does not answer.
   const cachedPart = unstable_cache(
-    (version: string, key: string) =>
-      insideCachedRead.run(true, async () => {
-        const parts = unsaved?.version === version ? unsaved.parts : await readParts([key]);
-        return parts.get(key)!;
-      }),
+    (stamp: string, key: string) => {
+      queried.add(stamp);
+      return insideCachedRead.run(true, async () => serialize(await reads[key]()));
+    },
     [name, 'part', DEPLOYMENT],
-    options,
+    { tags, revalidate: MAX_AGE_SECONDS },
   );
 
-  const load = async (version: string) => {
-    const parts = await Promise.all(
-      keys.map(async (key) => [key, deserialize(await cachedPart(version, key))] as const),
+  // Requests that arrive together share one load.
+  const load = (stamp: string, key: string): Promise<unknown> => {
+    const kept = held.get(key);
+    const current = kept?.stamp === stamp ? kept : undefined;
+    if (current && Date.now() - current.since < KEEP_IN_MEMORY_MS) return current.value;
+
+    const value = cachedPart(stamp, key).then(
+      (text) => deserialize(text),
+      (error) => {
+        if (current) return current.value;
+        throw error;
+      },
     );
-    if (unsaved?.version === version) unsaved = undefined;
-    return Object.fromEntries(parts) as Content<R>;
+    held.set(key, { stamp, since: Date.now(), value });
+    value.catch(() => {
+      if (held.get(key)?.value === value) held.delete(key);
+    });
+    return value;
   };
 
   // `cache`: the layout and the page both ask, one lookup answers the request.
-  return cache(async () => {
+  const currentStamp = cache(async () => {
     await connection();
-    const version = await cachedVersion();
-    if (held?.version !== version) {
-      const loading = { version, content: load(version) };
-      held = loading;
-      loading.content.catch(() => {
-        if (held === loading) held = undefined;
-      });
-    }
-    return held.content;
+    const asked = performance.now();
+    const renew = async () => {
+      // Requests that find no stamp at the same moment take the same new one.
+      // One made before this request asked may be older than an edit.
+      if (renewed.at <= asked) renewed = { stamp: randomUUID(), at: performance.now() };
+      return renewed.stamp;
+    };
+    return unstable_cache(renew, [name, 'stamp', DEPLOYMENT], { tags, revalidate: false })();
   });
+
+  const read = async (key: string) => {
+    const stamp = await currentStamp();
+    const value = await load(stamp, key);
+    if (queried.delete(stamp)) after(() => Promise.allSettled(keys.map((other) => load(stamp, other))));
+    return value;
+  };
+
+  return Object.fromEntries(keys.map((key) => [key, () => read(key)])) as Content<R>;
 }

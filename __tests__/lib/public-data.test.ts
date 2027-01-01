@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('next/server', () => ({ connection: vi.fn() }));
+vi.mock('next/server', () => ({ after: vi.fn(), connection: vi.fn() }));
 vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 
 const author = (id: string) => ({ author: { id, name: `Author ${id}` } });
@@ -116,8 +116,20 @@ describe('lists', () => {
     expect(await pub.fetchFilteredAuthors('')).toHaveLength(2);
   });
 
-  it('leaves free-text searches to the database', async () => {
-    await pub.fetchFilteredBds('blast', { year: 2024 }, 'price', 'asc');
-    expect(db.fetchFilteredBds.mock.calls).toEqual([['blast', { year: 2024 }, 'price', 'asc']]);
+  it('searches every name a row is linked to, whatever the case, without the database', async () => {
+    expect(ids(await pub.fetchFilteredBds('TITLE B2'))).toEqual(['b2']);
+    expect(ids(await pub.fetchFilteredBds('author a2'))).toEqual(['b1']);
+    expect(ids(await pub.fetchFilteredBds('event e2'))).toEqual(['b2']);
+    expect(ids(await pub.fetchFilteredBds('sf'))).toEqual(['b2']);
+    expect(ids(await pub.fetchFilteredBds('title', { publisherId: 'p1' }, 'price', 'asc'))).toEqual(['b2']);
+    expect(ids(await pub.fetchFilteredEvents('title b1'))).toEqual(['e1']);
+    expect(ids(await pub.fetchFilteredEvents('author a1', 2025))).toEqual([]);
+    expect(ids(await pub.fetchFilteredAuthors('a2'))).toEqual(['a2']);
+    expect(ids(await pub.fetchFilteredPublishers('parent'))).toEqual(['p2']);
+    expect(await pub.fetchFilteredBds('100%')).toEqual([]);
+    // The database is only ever asked for everything.
+    for (const read of [db.fetchFilteredBds, db.fetchFilteredEvents, db.fetchFilteredAuthors]) {
+      expect(new Set(read.mock.calls.flat())).toEqual(new Set(['']));
+    }
   });
 });
