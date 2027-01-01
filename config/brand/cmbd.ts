@@ -10,7 +10,7 @@ export const cmbd: Brand = {
   facebookUrl: 'https://www.facebook.com/profile.php?id=61572033565998',
   instagramUrl: 'https://www.instagram.com/cmarseillebd/',
   instagramHandle: '@cmarseillebd',
-  domain: 'cmarseillebd.fr',
+  domain: 'www.cmarseillebd.fr',
   icsPRODID: "-//CMBD//C'est Marseille BD//FR",
   icsUidSuffix: 'cmbd',
   assets: {

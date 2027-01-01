@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { brand } from '@/config/brand';
 
 /**
  * Search and filter URLs multiply without end; crawlers get the plain pages.
@@ -17,5 +18,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/_next/',
       disallow: ['/api/', '/*/admin', '/*/login', '/*?*'],
     },
+    sitemap: `https://${brand.domain}/sitemap.xml`,
   };
 }
