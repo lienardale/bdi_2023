@@ -10,7 +10,7 @@ export const bdi: Brand = {
   facebookUrl: 'https://www.facebook.com/bandedesidees',
   instagramUrl: 'https://www.instagram.com/labandedesidees/',
   instagramHandle: '@labandedesidees',
-  domain: 'bdi.fr',
+  domain: 'www.la-bdi.fr',
   icsPRODID: '-//BDI//Bande des Idées//FR',
   icsUidSuffix: 'bdi',
   assets: {

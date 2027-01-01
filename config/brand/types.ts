@@ -70,7 +70,7 @@ export type Brand = {
   instagramUrl: string;
   /** Handle including the "@", e.g. "@labandedesidees". */
   instagramHandle: string;
-  /** Public domain, e.g. "cmarseillebd.fr". Not used for routing. */
+  /** Public host, the one the others redirect to. Used in the site map, not for routing. */
   domain: string;
   /** iCalendar PRODID string. */
   icsPRODID: string;

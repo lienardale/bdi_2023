@@ -156,6 +156,8 @@ All routes are i18n-aware under `[locale]` (fr/en, default: fr).
 
 **API routes** — `app/api/`: NextAuth handlers, event ICS, admin CSV export/import, `health`.
 
+**Site map** — `app/sitemap.ts`, on the host in `brand.domain`. Add any new public page to its list.
+
 ### Key lib files (`app/lib/`)
 
 - **`data.ts`** — Prisma read queries (`fetchCardData`, `fetchFiltered*`, `fetchPaginated*`)

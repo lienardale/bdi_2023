@@ -205,6 +205,31 @@ describe.skipIf(SKIP)('API routes', () => {
   });
 });
 
+// proxy.ts sends the addresses it handles to a language, where these do not
+// exist: that broke robots.txt until December 2026.
+describe.skipIf(SKIP)('Files for search engines', () => {
+  it('GET /robots.txt gives the address of the site map', async () => {
+    const res = await fetchRoute('/robots.txt');
+    expect(res.status).toBe(200);
+    expect(await res.text()).toMatch(/^Sitemap: https:\/\/www\.[a-z-]+\.fr\/sitemap\.xml$/m);
+  });
+
+  it('GET /sitemap.xml lists pages that open', async () => {
+    const res = await fetchRoute('/sitemap.xml');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toContain('application/xml');
+
+    const urls = [...(await res.text()).matchAll(/<loc>(.+?)<\/loc>/g)].map(([, url]) => new URL(url));
+    const first = ['events', 'bds', 'authors', 'publishers'].map((list) =>
+      urls.find(({ pathname }) => pathname.startsWith(`/fr/${list}/`)),
+    );
+    // An empty database has no such page to open.
+    for (const url of [urls[0], ...first.filter((url) => url !== undefined)]) {
+      expect((await fetchRoute(url.pathname)).status, url.pathname).toBe(200);
+    }
+  });
+});
+
 describe.skipIf(SKIP)('Security headers', () => {
   it('includes X-Frame-Options: DENY', async () => {
     const res = await fetchRoute('/fr');
