@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# On main, runs wait for each other, so an older commit never deploys last.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   ci:
     runs-on: ubuntu-latest
@@ -43,3 +48,86 @@ jobs:
           AUTH_SECRET: ci-test-secret
           GOOGLE_CLIENT_ID: ci-test
           GOOGLE_CLIENT_SECRET: ci-test
+
+  # The Docker images for the VPS. What is tested here is what gets deployed.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    strategy:
+      matrix:
+        brand: [bdi, cmbd]
+
+    env:
+      BRAND: ${{ matrix.brand }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Build the images
+        run: |
+          build() { docker build --build-arg BRAND --build-arg NEXT_PUBLIC_BRAND="$BRAND" --build-arg GIT_SHA="$GITHUB_SHA" "$@" .; }
+          build --target runner -t "$BRAND:$GITHUB_SHA"
+          build --target migrate -t "$BRAND-migrate:$GITHUB_SHA"
+
+      - run: npm ci
+
+      - name: Migrate, start and test them
+        run: scripts/smoke-image.sh "$BRAND" "$GITHUB_SHA"
+
+      - name: Save them for the deploy job
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.VPS_DEPLOY == 'true'
+        run: docker save "$BRAND:$GITHUB_SHA" "$BRAND-migrate:$GITHUB_SHA" | gzip > "$RUNNER_TEMP/images.tar.gz"
+
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.VPS_DEPLOY == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: images-${{ matrix.brand }}
+          path: ${{ runner.temp }}/images.tar.gz
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  # Off until the repository variable VPS_DEPLOY is "true". Each brand has its
+  # own key, and the server only lets that key deploy that brand.
+  deploy:
+    needs: [ci, image]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.VPS_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      # One brand failing must not interrupt the other's deployment.
+      fail-fast: false
+      matrix:
+        include:
+          - brand: bdi
+            key: VPS_SSH_KEY_BDI
+          - brand: cmbd
+            key: VPS_SSH_KEY_CMBD
+
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: images-${{ matrix.brand }}
+
+      - name: Deploy ${{ matrix.brand }}
+        env:
+          SSH_KEY: ${{ secrets[matrix.key] }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_HOST: ${{ vars.VPS_HOST }}
+        run: |
+          umask 077
+          printf '%s\n' "$SSH_KEY" > "$RUNNER_TEMP/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          ssh -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            -o ConnectTimeout=20 -o ServerAliveInterval=30 \
+            "deploy@$VPS_HOST" "$GITHUB_SHA" < images.tar.gz

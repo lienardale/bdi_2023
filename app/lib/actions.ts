@@ -7,7 +7,7 @@ import { getLocale } from 'next-intl/server';
 import prisma from './prisma';
 import { PUBLIC_CONTENT_TAG } from './cached-read';
 import { requireAdmin } from './auth-utils';
-import { sanitizeUrl, isValidFbEventUrl, isFacebookCdnUrl, parseFbEventId } from './url-utils';
+import { sanitizeUrl, sanitizeCoverUrl, isValidFbEventUrl, isFacebookCdnUrl, parseFbEventId } from './url-utils';
 import { collectWizardAuthors, derivePublishingYear, prismaErrorMessage } from './wizard-helpers';
 import { parseInstagramUrl } from './instagram';
 import { sanitizeRichText } from './rich-text';
@@ -144,7 +144,7 @@ export async function createEvent(prevState: EventState, formData: FormData) {
   }
 
   const { name, date, hour, place, fb_event, cover_url } = validatedFields.data;
-  const cover = sanitizeUrl(cover_url);
+  const cover = sanitizeCoverUrl(cover_url);
   let createdId: string;
   try {
     const created = await prisma.event.create({
@@ -178,7 +178,7 @@ export async function updateEvent(id: string, prevState: EventState, formData: F
   }
 
   const { name, date, hour, place, fb_event, cover_url } = validatedFields.data;
-  const cover = sanitizeUrl(cover_url);
+  const cover = sanitizeCoverUrl(cover_url);
   try {
     await prisma.event.update({
       where: { id },
@@ -707,7 +707,7 @@ const WizardPayloadSchema = z.object({
     hour: z.string().optional(),
     place: z.string().optional(),
     fb_event: z.string().optional(),
-    cover_url: urlField,
+    cover_url: z.string().optional().transform((v) => sanitizeCoverUrl(v)),
   }),
   bds: z.array(z.object({
     tempId: z.string(),

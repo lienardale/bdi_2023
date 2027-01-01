@@ -118,7 +118,11 @@ async function main() {
       AND: [
         { cover_url: { startsWith: 'http' } },
         // Already durable — don't re-download covers we've re-hosted on Blob.
-        { NOT: { cover_url: { contains: 'blob.vercel-storage.com' } } },
+        // With COVERS_DIR set they move to that folder; covers already in it
+        // have a relative URL, so the filter above leaves them out.
+        ...(process.env.COVERS_DIR
+          ? []
+          : [{ NOT: { cover_url: { contains: 'blob.vercel-storage.com' } } }]),
       ],
     },
     select: { id: true, name: true, cover_url: true },

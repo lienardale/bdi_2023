@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { CRAWLER_UA } from '@/app/lib/enrichment/og-image';
 
@@ -6,6 +9,7 @@ const { put } = vi.hoisted(() => ({ put: vi.fn() }));
 vi.mock('@vercel/blob', () => ({ put }));
 
 import { persistCoverToBlob } from '@/app/lib/enrichment/cover-blob';
+import { sanitizeCoverUrl } from '@/app/lib/url-utils';
 
 const JPEG = [0xff, 0xd8, 0xff];
 const PNG = [0x89, 0x50, 0x4e, 0x47];
@@ -41,10 +45,12 @@ beforeEach(() => {
     url: `https://abc.public.blob.vercel-storage.com/${pathname}`,
   }));
   vi.stubGlobal('fetch', fetchMock);
+  vi.stubEnv('COVERS_DIR', undefined);
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe('persistCoverToBlob', () => {
@@ -145,6 +151,72 @@ describe('persistCoverToBlob', () => {
       }),
     );
     expect(await persistCoverToBlob('https://lookaside.fbsbx.com/x', 'k')).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+  });
+});
+
+describe('persistCoverToBlob with COVERS_DIR', () => {
+  let root: string;
+  let folder: string;
+
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), 'covers-'));
+    folder = path.join(root, 'covers');
+    mkdirSync(folder);
+    vi.stubEnv('COVERS_DIR', folder);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    rmSync(root, { recursive: true });
+  });
+
+  it('writes the file there and returns its /media/covers/ URL, without Blob', async () => {
+    fetchMock.mockResolvedValue(fakeResponse());
+    const url = await persistCoverToBlob('https://lookaside.fbsbx.com/x', 'fb-42');
+    expect(url).toMatch(/^\/media\/covers\/fb-42-[0-9a-f]{12}\.jpg$/);
+    expect(readdirSync(folder)).toEqual([path.basename(url!)]);
+    expect(readFileSync(path.join(folder, path.basename(url!)))).toEqual(
+      Buffer.from(imageBytes(JPEG)),
+    );
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it('returns a URL that the event forms and the CSV import accept', async () => {
+    fetchMock.mockResolvedValue(fakeResponse());
+    const url = await persistCoverToBlob(
+      'https://lookaside.fbsbx.com/x',
+      '075999c0-bbf4-5524-9f02-8526d66cd913',
+    );
+    expect(sanitizeCoverUrl(url)).toBe(url);
+  });
+
+  // Caddy tells browsers to keep these files for a year.
+  it('changes the name when the image changes, and only then', async () => {
+    fetchMock.mockResolvedValue(fakeResponse());
+    const first = await persistCoverToBlob('https://lookaside.fbsbx.com/x', 'k');
+    expect(await persistCoverToBlob('https://lookaside.fbsbx.com/x', 'k')).toBe(first);
+    fetchMock.mockResolvedValue(fakeResponse({ bytes: imageBytes(JPEG, 65) }));
+    expect(await persistCoverToBlob('https://lookaside.fbsbx.com/x', 'k')).not.toBe(first);
+  });
+
+  it.each(['../evil', '..', 'a/b', '/etc/evil', 'a\\b', 'a\0b', ''])(
+    'refuses the key %j',
+    async (key) => {
+      fetchMock.mockResolvedValue(fakeResponse());
+      expect(await persistCoverToBlob('https://lookaside.fbsbx.com/x', key)).toBeNull();
+      expect(readdirSync(root)).toEqual(['covers']);
+      expect(readdirSync(folder)).toEqual([]);
+      expect(put).not.toHaveBeenCalled();
+    },
+  );
+
+  it('returns null and does not create the folder when it is missing', async () => {
+    vi.stubEnv('COVERS_DIR', path.join(root, 'not-mounted'));
+    fetchMock.mockResolvedValue(fakeResponse());
+    expect(await persistCoverToBlob('https://lookaside.fbsbx.com/x', 'k')).toBeNull();
+    expect(readdirSync(root)).toEqual(['covers']);
     expect(put).not.toHaveBeenCalled();
   });
 });

@@ -1,0 +1,27 @@
+# Secrets and local settings. `next build` would copy .env files into the image.
+.env*
+.vercel
+*.pem
+
+# Rebuilt inside the image
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+
+# Not needed to build
+.git
+.github
+.claude
+.vscode
+.devcontainer
+.DS_Store
+.dockerignore
+Dockerfile
+docker-compose.yml
+__tests__
+coverage
+screenshots
+scripts
+*.csv
+*.md

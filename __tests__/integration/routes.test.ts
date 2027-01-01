@@ -68,6 +68,14 @@ describe.skipIf(SKIP)('Dashboard pages (public)', () => {
     expect(res.status).toBe(200);
   });
 
+  it.each(['/fr/publishers', '/en/events', '/en/bds', '/en/authors', '/en/publishers', '/en/contact'])(
+    'GET %s returns 200',
+    async (path) => {
+      const res = await fetchRoute(path);
+      expect(res.status).toBe(200);
+    },
+  );
+
   // The legal page is hidden until an admin activates it, which is the state a
   // freshly migrated database is in. /legal is also the slug it ships with.
   it('GET /fr/legal returns 404 while the page is inactive', async () => {
@@ -179,6 +187,13 @@ describe.skipIf(SKIP)('Admin pages (unauthenticated → redirect)', () => {
 });
 
 describe.skipIf(SKIP)('API routes', () => {
+  // Also fails if proxy.ts starts redirecting it to a locale.
+  it('GET /api/health returns 200', async () => {
+    const res = await fetchRoute('/api/health');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: 'ok' });
+  });
+
   it('GET /api/auth/providers returns 200', async () => {
     const res = await fetchRoute('/api/auth/providers');
     expect(res.status).toBe(200);

@@ -1,5 +1,6 @@
 /**
- * Re-host an event cover on Vercel Blob.
+ * Re-host an event cover: in the COVERS_DIR folder when it is set (the VPS),
+ * otherwise on Vercel Blob.
  *
  * Scraped Facebook covers are not durably linkable: `scontent*.fbcdn.net` URLs
  * are signed and expire, and the `lookaside.fbsbx.com/.../crawler/media/` URL an
@@ -7,10 +8,13 @@
  * browser request gets an HTML stub). So the cover must be downloaded **with the
  * crawler UA** and stored durably. `put` reads the `BLOB_READ_WRITE_TOKEN` env var
  * (auto-injected on Vercel when a Blob store is linked; set it locally for
- * dev/backfill). Missing token / fetch failure / non-image response all resolve to
- * `null` so callers fall back to the raw URL.
+ * dev/backfill). Missing token or folder / fetch failure / non-image response all
+ * resolve to `null` so callers fall back to the raw URL.
  */
 
+import { createHash, randomUUID } from 'node:crypto';
+import { rename, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { put } from '@vercel/blob';
 import { CRAWLER_UA } from './og-image';
 
@@ -46,9 +50,31 @@ function sniffImageType(b: Uint8Array): { contentType: string; ext: string } | n
 }
 
 /**
- * Download `imageUrl` and upload it to Blob under `covers/<key>.<ext>`.
- * Returns the permanent public blob URL, or `null` on any failure.
- * Never throws.
+ * Write a cover to `folder`, which Caddy serves at /media/covers/. Caddy lets
+ * browsers keep these files for a year, so the name changes with the content.
+ * The folder is not created: a missing one means the volume is not mounted, and
+ * the file would disappear with the container.
+ */
+async function saveToFolder(
+  folder: string,
+  key: string,
+  ext: string,
+  bytes: Buffer,
+): Promise<string> {
+  if (!/^[\w-]+$/.test(key)) throw new Error(`Invalid cover key: ${JSON.stringify(key)}`);
+  const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+  const file = `${key}-${hash}.${ext}`;
+  // Renamed once complete, so a half-written cover is never served.
+  const partial = path.join(folder, `.${file}.${randomUUID()}`);
+  await writeFile(partial, bytes);
+  await rename(partial, path.join(folder, file));
+  return `/media/covers/${file}`;
+}
+
+/**
+ * Download `imageUrl` and store it: in COVERS_DIR when set, otherwise on Blob
+ * under `covers/<key>.<ext>`. Returns its permanent public URL, or `null` on any
+ * failure. Never throws.
  */
 export async function persistCoverToBlob(
   imageUrl: string,
@@ -89,6 +115,16 @@ export async function persistCoverToBlob(
       if (!sniffed) return null;
       contentType = sniffed.contentType;
       ext = sniffed.ext;
+    }
+
+    const folder = process.env.COVERS_DIR;
+    if (folder) {
+      try {
+        return await saveToFolder(folder, key, ext, bytes);
+      } catch (error) {
+        console.error('Save event cover error:', error);
+        return null;
+      }
     }
 
     const { url } = await put(`covers/${key}.${ext}`, bytes, {

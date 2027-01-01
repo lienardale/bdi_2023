@@ -71,6 +71,17 @@ export function sanitizeUrl(url: string | undefined | null): string | null {
   return null; // reject non-http(s) URLs
 }
 
+const LOCAL_COVER_PATTERN = /^\/media\/covers\/[\w-]+\.[a-z]+$/;
+
+/**
+ * `sanitizeUrl` for an event's cover, which can also be one the server stores
+ * itself (see COVERS_DIR in `enrichment/cover-blob.ts`).
+ */
+export function sanitizeCoverUrl(url: string | undefined | null): string | null {
+  const trimmed = url?.trim() ?? '';
+  return LOCAL_COVER_PATTERN.test(trimmed) ? trimmed : sanitizeUrl(trimmed);
+}
+
 /**
  * Warn-only validity check for optional URL fields: empty is considered valid
  * (the field is optional); a non-empty value must be a http(s) URL.

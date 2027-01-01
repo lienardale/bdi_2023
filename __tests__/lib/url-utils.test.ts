@@ -5,6 +5,7 @@ import {
   isFacebookCdnUrl,
   parseFbEventId,
   sanitizeUrl,
+  sanitizeCoverUrl,
   isValidHttpUrl,
 } from '@/app/lib/url-utils';
 
@@ -198,6 +199,26 @@ describe('sanitizeUrl', () => {
     expect(sanitizeUrl('data:text/html,x')).toBeNull();
     expect(sanitizeUrl('/relative/path')).toBeNull();
     expect(sanitizeUrl('example.com')).toBeNull();
+  });
+});
+
+describe('sanitizeCoverUrl', () => {
+  it('keeps what sanitizeUrl keeps', () => {
+    expect(sanitizeCoverUrl(' https://example.com/x ')).toBe('https://example.com/x');
+    expect(sanitizeCoverUrl('')).toBeNull();
+    expect(sanitizeCoverUrl(undefined)).toBeNull();
+    expect(sanitizeCoverUrl('javascript:alert(1)')).toBeNull();
+  });
+
+  it('keeps a cover the server stores itself', () => {
+    expect(sanitizeCoverUrl(' /media/covers/fb-42-0a1b.jpg ')).toBe('/media/covers/fb-42-0a1b.jpg');
+  });
+
+  it('rejects any other relative URL', () => {
+    expect(sanitizeCoverUrl('/media/covers/../../etc/passwd')).toBeNull();
+    expect(sanitizeCoverUrl('/media/covers/a/b.jpg')).toBeNull();
+    expect(sanitizeCoverUrl('//evil.example/media/covers/a.jpg')).toBeNull();
+    expect(sanitizeCoverUrl('/media/other/a.jpg')).toBeNull();
   });
 });
 
