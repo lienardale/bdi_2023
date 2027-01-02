@@ -146,15 +146,17 @@ All routes are i18n-aware under `[locale]` (fr/en, default: fr).
 - `authors/`, `authors/[id]`
 - `publishers/`, `publishers/[id]`
 - `contact` — brand-driven email, Facebook, Instagram cards.
+- `mentions-legales` — the legal notice French law requires. Publisher: `longName`, `legalForm` and `email` in `config/brand/<id>.ts`; nobody is named, which the law allows only while the host has the publishers' name, address and telephone number. Host: `config/hosting.ts`, the only file to change when the sites move. `/legal` and `/legal-notice` lead there.
+- `[legalSlug]` — the charter: how people should behave at the events. Title, address and text are edited in `/admin/legal`. It is not legal content: `LegalPage` and `legal` are only its first name in the code.
 
 **Admin pages** — `/admin/` (protected, Google OAuth + email whitelist):
 - CRUD for events, BDs, authors, publishers, genres
 - `admin/import-export` — CSV import/export
 - `admin/home` — the editable home page sections as tabs: Highlights (`?section=highlights`, with `admin/home/highlights/create` and `.../[id]/edit`) and Instagram posts (`?section=instagram`)
-- `admin/contact`, `admin/legal` — contact cards and the legal page
+- `admin/contact`, `admin/legal` — contact cards and the charter
 - `admin/events/create` — multi-step new-event wizard
 
-**Pages kept by the CDN** — the home, contact and event pages are built on their first visit (`generateStaticParams` returns nothing, as builds have no database), then served as they are to everyone until an admin edit expires them. So nothing in them, `SideNav` or the layouts above may depend on the visitor: no `auth()`, `cookies()` or `headers()`. `proxy.ts` skips every public page; only `/`, sign-in and admin addresses go through it.
+**Pages kept by the CDN** — the home, contact, event and legal notice pages are built on their first visit (`generateStaticParams` returns nothing, as builds have no database), then served as they are to everyone until an admin edit expires them. So nothing in them, `SideNav` or the layouts above may depend on the visitor: no `auth()`, `cookies()` or `headers()`. `proxy.ts` skips every public page; only `/`, sign-in and admin addresses go through it.
 
 **API routes** — `app/api/`: NextAuth handlers, event ICS, admin CSV export/import, `health`.
 

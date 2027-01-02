@@ -276,7 +276,7 @@ input[type='number']::-webkit-outer-spin-button {
   margin: 0;
 }
 
-/* Admin-authored rich text (the legal mentions page, and the admin editor's own
+/* Admin-authored rich text (the charter, and the admin editor's own
    content area). Tailwind's preflight zeroes heading sizes and list markers, and
    @tailwindcss/typography is not installed, so restore the essentials here. */
 .rich-text > * + * {

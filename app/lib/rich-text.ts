@@ -1,7 +1,7 @@
 import sanitizeHtml from 'sanitize-html';
 
 /**
- * Allowlist for admin-authored rich text (the legal mentions page).
+ * Allowlist for admin-authored rich text (the charter).
  *
  * Deliberately narrow: the editor only ever produces these tags, so anything
  * else in the payload was either pasted from elsewhere or forged, and is

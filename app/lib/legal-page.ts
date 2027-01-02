@@ -6,15 +6,21 @@ export const LEGAL_PAGE_MAX = {
   title: 120,
 } as const;
 
-/** The URL the page shipped on before the slug became editable. */
-export const LEGAL_LEGACY_SLUG = 'legal';
+/** The slug a new database gives the charter. */
+export const LEGAL_DEFAULT_SLUG = 'legal';
 
 /**
- * Slugs the page can never take.
+ * Other addresses people and bots try for the legal notice. They lead to
+ * /mentions-legales, unless an admin has given one of them to the charter.
+ */
+export const LEGAL_NOTICE_ALIASES: readonly string[] = ['legal', 'legal-notice'];
+
+/**
+ * Slugs the charter can never take.
  *
  * The page is served by a dynamic segment at the top of the (dashboard) group,
  * and Next.js always prefers a static segment over a dynamic one. So a slug
- * matching a real route folder would never reach the legal page — the admin
+ * matching a real route folder would never reach the charter — the admin
  * would just save a URL that silently shows /events. `api` and the locale codes
  * are reserved for the same reason one segment up.
  *
@@ -31,6 +37,7 @@ export const RESERVED_SLUGS: readonly string[] = [
   'forbidden',
   'fr',
   'login',
+  'mentions-legales',
   'publishers',
 ];
 

@@ -29,7 +29,7 @@ export default async function AdminLayout({
   const t = await getTranslations('admin');
   const tCommon = await getTranslations('common');
 
-  // The legal page's name is admin-editable, so the sidebar entry follows it
+  // The charter's name is admin-editable, so the sidebar entry follows it
   // instead of the fixed translation. AdminSidebar is a client component.
   const legalPage = await fetchLegalPage();
   const legalLabel = resolveLegalTitle(legalPage, locale, t('legal'));

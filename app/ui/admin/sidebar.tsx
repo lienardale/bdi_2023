@@ -19,7 +19,7 @@ import { useTranslations } from 'next-intl';
 import { brand } from '@/config/brand';
 
 export default function AdminSidebar({
-  // The legal page can be renamed from the back office, so the admin entry
+  // The charter can be renamed from the back office, so the admin entry
   // shows the same name as the public site. Resolved in the layout — this is a
   // client component. Falls back to the translated default when unnamed.
   legalLabel,

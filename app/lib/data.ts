@@ -801,17 +801,17 @@ export async function fetchAllInstagramPosts() {
   });
 }
 
-// ---------- Legal page ----------
+// ---------- Charter ----------
 
 /**
- * The singleton legal page row. The migration seeds it, but a database that
+ * The singleton charter row. The migration seeds it, but a database that
  * predates the seed (or a hand-truncated table) returns null, which callers
  * treat exactly like an inactive page.
  */
 export async function fetchLegalPage(): Promise<LegalPageRow | null> {
   await requestTime();
   // SideNav calls this on every public page, so a database that has not run the
-  // migration yet must degrade to "no legal page" rather than 500 the whole site.
+  // migration yet must degrade to "no charter" rather than 500 the whole site.
   return withMissingSchemaFallback(
     () =>
       prisma.legalPage.findUnique({

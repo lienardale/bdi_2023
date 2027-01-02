@@ -14,8 +14,8 @@ function row(overrides: Partial<LegalPageRow> = {}): LegalPageRow {
   return {
     slug: 'legal',
     active: true,
-    titleFr: 'Mentions légales',
-    titleEn: 'Legal notice',
+    titleFr: 'Charte',
+    titleEn: 'Charter',
     contentFr: '<p>FR</p>',
     contentEn: '<p>EN</p>',
     ...overrides,
@@ -48,7 +48,7 @@ describe('normalizeSlug', () => {
 describe('validateSlug', () => {
   it('accepts a normal slug', () => {
     expect(validateSlug('chartes')).toBeNull();
-    expect(validateSlug('mentions-legales')).toBeNull();
+    expect(validateSlug('nos-chartes')).toBeNull();
     expect(validateSlug('cgu2026')).toBeNull();
   });
 
@@ -74,12 +74,13 @@ describe('validateSlug', () => {
   it('rejects a slug an existing route would swallow', () => {
     expect(validateSlug('events')).toBe('reserved');
     expect(validateSlug('admin')).toBe('reserved');
+    expect(validateSlug('mentions-legales')).toBe('reserved');
   });
 });
 
 describe('RESERVED_SLUGS', () => {
   // A static segment always beats the dynamic one, so a slug matching a real
-  // route folder would save fine and then never render the legal page. Adding a
+  // route folder would save fine and then never render the charter. Adding a
   // public route without reserving its name reintroduces that trap.
   it('covers every static route folder the dynamic segment competes with', () => {
     const staticSegments = (dir: string) =>
@@ -103,16 +104,16 @@ describe('RESERVED_SLUGS', () => {
 
 describe('resolveLegalTitle', () => {
   it('uses the locale title', () => {
-    expect(resolveLegalTitle(row(), 'fr', 'Défaut')).toBe('Mentions légales');
-    expect(resolveLegalTitle(row(), 'en', 'Default')).toBe('Legal notice');
+    expect(resolveLegalTitle(row(), 'fr', 'Défaut')).toBe('Charte');
+    expect(resolveLegalTitle(row(), 'en', 'Default')).toBe('Charter');
   });
 
   it('falls back to French for English visitors', () => {
     expect(resolveLegalTitle(row({ titleEn: null }), 'en', 'Default')).toBe(
-      'Mentions légales',
+      'Charte',
     );
     expect(resolveLegalTitle(row({ titleEn: '  ' }), 'en', 'Default')).toBe(
-      'Mentions légales',
+      'Charte',
     );
   });
 

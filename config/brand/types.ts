@@ -76,6 +76,8 @@ export type Brand = {
   icsPRODID: string;
   /** Suffix used to build iCalendar UIDs, e.g. "bdi" or "cmbd". */
   icsUidSuffix: string;
+  /** What the publisher is, for the legal notice. */
+  legalForm: Record<Locale, string>;
   assets: BrandAssets;
   /**
    * How the home hero banner renders:

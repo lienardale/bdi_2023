@@ -1,14 +1,15 @@
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getTranslations, getLocale } from 'next-intl/server';
 import { Metadata } from 'next';
 import { lusitana } from '@/app/ui/fonts';
 import { fetchLegalPage } from '@/app/lib/public-data';
-import { LEGAL_LEGACY_SLUG, resolveLegalTitle } from '@/app/lib/legal-page';
+import { LEGAL_NOTICE_ALIASES, resolveLegalTitle } from '@/app/lib/legal-page';
 
 /**
- * The admin-managed legal page — historically "mentions légales", but its title
- * and its URL segment both live in the database so it can be renamed (to
- * "chartes", say) from the back office.
+ * The charter: how people should behave at the events. Its title and its URL
+ * segment both live in the database so it can be renamed from the back office.
+ * It is not legal content, although the code and the database call it "legal",
+ * its first name. The legal notice is a fixed page, /mentions-legales.
  *
  * A dynamic segment at the top of the (dashboard) group is what makes that
  * possible. Static siblings (/events, /bds, …) still win the match, so this only
@@ -37,14 +38,10 @@ export default async function Page({ params }: Props) {
   ]);
 
   // Hidden until an admin activates it — the nav link is gated on the same flag.
-  if (!page?.active) notFound();
-
-  if (page.slug !== legalSlug) {
-    // The page shipped on /legal before the slug was editable, so bookmarks and
-    // external links to it keep working after a rename. Any other stale slug is
-    // simply not this page.
-    if (legalSlug === LEGAL_LEGACY_SLUG) {
-      permanentRedirect(`/${locale}/${page.slug}`);
+  if (!page?.active || page.slug !== legalSlug) {
+    // Not permanent: an admin can still give this slug to the page.
+    if (LEGAL_NOTICE_ALIASES.includes(legalSlug)) {
+      redirect(`/${locale}/mentions-legales`);
     }
     notFound();
   }

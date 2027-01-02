@@ -13,6 +13,7 @@ export const bdi: Brand = {
   domain: 'www.la-bdi.fr',
   icsPRODID: '-//BDI//Bande des Idées//FR',
   icsUidSuffix: 'bdi',
+  legalForm: { fr: 'Association déclarée', en: 'Registered non-profit association' },
   assets: {
     logo: '/brands/bdi/logo.jpg',
     hero: '/brands/bdi/hero.jpg',

@@ -22,7 +22,7 @@
     "noData": "No data available.",
     "contact": "Contact",
     "publishers": "Publishers",
-    "legal": "Legal notice"
+    "legal": "Code of conduct"
   },
   "home": {
     "title": "Home",
@@ -152,7 +152,7 @@
     "genres": "Genres",
     "exportGenres": "Export genres",
     "contact": "Contact",
-    "legal": "Legal notice"
+    "legal": "Code of conduct"
   },
   "adminHome": {
     "title": "Home page",
@@ -252,11 +252,32 @@
     "authorCount": "{count} author(s)"
   },
   "legal": {
+    "title": "Code of conduct",
+    "empty": "This page has not been written yet."
+  },
+  "legalNotice": {
     "title": "Legal notice",
-    "empty": "The legal notice has not been written yet."
+    "publisherTitle": "Publisher",
+    "name": "Publisher",
+    "form": "Legal form",
+    "contact": "Contact",
+    "publisherPrivate": "The site is not run as a business. The names, addresses and telephone numbers of the people who publish it are not shown, as article 1-1, II of French law no. 2004-575 of 21 June 2004 allows. The host has them.",
+    "hostingTitle": "Hosting",
+    "hostingSite": "Website",
+    "hostingDatabase": "Database",
+    "outsideEu": "These companies are based in the United States, where data may be processed.",
+    "contentTitle": "Content",
+    "content": "Comic book covers and images belong to their authors and publishers. They are shown to present the books.",
+    "dataTitle": "Personal data and cookies",
+    "dataNone": "The site has no visitor accounts, no advertising and no audience measurement tool.",
+    "dataHost": "Like any host, {host} receives visitors' IP addresses and keeps technical logs for a limited time.",
+    "dataCookie": "The site may set two cookies that protect sign-in, for example when you arrive at its main address or open the sign-in page; their names contain \"authjs\". The NEXT_LOCALE cookie remembers the language. All of them are deleted when the browser is closed.",
+    "dataEmbeds": "The home page may show Instagram posts, and some images come from other sites, such as Open Library or Wikimedia. Those services then receive your IP address, and Instagram may set its own cookies.",
+    "dataAdmin": "Only the site's team can sign in. Sign-in goes through Google and sets session cookies, which hold the account's name, e-mail address and picture. The e-mail address is also saved with event drafts, and the browser remembers that the admin area was opened.",
+    "dataRights": "You can ask to see, correct or delete your data, including an author page, through the <contact>Contact page</contact>. You can also complain to the <cnil>CNIL</cnil>, the French data protection authority."
   },
   "adminLegal": {
-    "title": "Legal notice",
+    "title": "Code of conduct",
     "description": "Name the page, write its content and choose whether it is visible on the site.",
     "helpTitle": "How it works",
     "helpVisibility": "While the page is hidden it does not appear in the menu and its address returns a 404.",
@@ -273,12 +294,12 @@
     "nowHidden": "The page is now hidden.",
     "titleFr": "Page title (French)",
     "titleEn": "Page title (English)",
-    "titleHelp": "Leave empty to use \"Legal notice\".",
+    "titleHelp": "Leave empty to use \"Code of conduct\".",
     "titleEnHelp": "Optional. Leave empty to show the French title to English visitors.",
-    "titlePlaceholder": "Legal notice",
+    "titlePlaceholder": "Code of conduct",
     "slug": "Page address",
     "slugPreview": "The page will be available at",
-    "slugHelp": "Lowercase letters, digits and hyphens. Existing links to /legal keep working.",
+    "slugHelp": "Lowercase letters, digits and hyphens.",
     "contentFr": "Content (French)",
     "contentEn": "Content (English)",
     "contentEnHelp": "Optional. Leave empty to show the French content to English visitors.",

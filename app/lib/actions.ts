@@ -1060,7 +1060,7 @@ export async function reorderInstagramPosts(orderedIds: string[]): Promise<void>
   revalidateAdminHome();
 }
 
-// Legal page actions
+// Charter actions
 
 const LegalPageSchema = z.object({
   slug: z.string(),
@@ -1085,7 +1085,7 @@ export type LegalPageState = {
 const SLUG_ERROR_MESSAGES: Record<SlugError, string> = {
   empty: 'Indiquez une adresse pour la page.',
   invalid:
-    'Adresse invalide : utilisez au moins deux lettres minuscules, chiffres ou tirets (ex. "mentions-legales").',
+    'Adresse invalide : utilisez au moins deux lettres minuscules, chiffres ou tirets (ex. "charte").',
   tooLong: `Adresse trop longue (${LEGAL_PAGE_MAX.slug} caractères maximum).`,
   reserved: 'Cette adresse est déjà utilisée par une autre page du site.',
 };
@@ -1151,7 +1151,7 @@ export async function saveLegalPage(
       create: { key: 'legal', slug, titleFr, titleEn, contentFr, contentEn },
     });
   } catch (error) {
-    console.error('Save legal page error:', error);
+    console.error('Save charter error:', error);
     return { message: 'Erreur: impossible d\'enregistrer la page.' };
   }
 
@@ -1168,7 +1168,7 @@ export async function toggleLegalPage(active: boolean): Promise<void> {
       create: { key: 'legal', active },
     });
   } catch (error) {
-    console.error('Toggle legal page error:', error);
+    console.error('Toggle charter error:', error);
   }
   revalidateLegal();
 }
