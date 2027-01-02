@@ -51,17 +51,23 @@ export type HighlightFeature = {
  * article 1-1). `TODO-OWNER` is shown as is until the owner gives the value.
  */
 export type Publisher = {
-  /** Exact declared name. */
+  /** For an association, its exact declared name. */
   name: string;
-  /** Legal form, e.g. an association. */
   form: Record<Locale, string>;
-  /** Registered office. */
-  address: string;
-  phone: string;
-  /** RNA number of an association. Optional: the law does not ask for it. */
-  rna?: string;
-  /** For an association, its legal representative. */
-  publicationDirector: string;
+  /**
+   * What a declared association must show. Leave it out for a group with no
+   * legal existence: its members publish as private people, who may stay
+   * unnamed as long as the host has their details. The page then says so.
+   */
+  association?: {
+    /** Registered office. */
+    address: string;
+    phone: string;
+    /** RNA number. Optional: the law does not ask for it. */
+    rna?: string;
+    /** Its legal representative. */
+    publicationDirector: string;
+  };
 };
 
 export type BrandAssets = {

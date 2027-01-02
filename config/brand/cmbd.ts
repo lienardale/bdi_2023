@@ -14,12 +14,8 @@ export const cmbd: Brand = {
   icsPRODID: "-//CMBD//C'est Marseille BD//FR",
   icsUidSuffix: 'cmbd',
   publisher: {
-    name: 'TODO-OWNER',
-    form: { fr: 'Association', en: 'Non-profit association' },
-    address: 'TODO-OWNER',
-    phone: 'TODO-OWNER',
-    rna: 'TODO-OWNER',
-    publicationDirector: 'TODO-OWNER',
+    name: "C'est Marseille BD",
+    form: { fr: 'Collectif sans statuts déposés', en: 'Collective, not registered as an association' },
   },
   assets: {
     // Generated from the brand artwork by scripts/build-cmbd-assets.js.

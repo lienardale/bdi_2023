@@ -27,14 +27,19 @@ export default async function Page() {
   const t = await getTranslations('legalNotice');
   const locale = (await getLocale()) as Locale;
   const { publisher } = brand;
+  const { association } = publisher;
 
   const publisherRows = [
     [t('name'), publisher.name],
     [t('form'), publisher.form[locale]],
-    [t('address'), publisher.address],
-    [t('phone'), publisher.phone],
-    ...(publisher.rna ? [[t('rna'), publisher.rna]] : []),
-    [t('publicationDirector'), publisher.publicationDirector],
+    ...(association
+      ? [
+          [t('address'), association.address],
+          [t('phone'), association.phone],
+          ...(association.rna ? [[t('rna'), association.rna]] : []),
+          [t('publicationDirector'), association.publicationDirector],
+        ]
+      : []),
   ];
   const hosts = [
     { label: t('hostingSite'), host: hosting.site },
@@ -57,6 +62,7 @@ export default async function Page() {
             <strong>{t('contact')}{colon}</strong> <Link href="/contact">{t('contactPage')}</Link>
           </li>
         </ul>
+        {!association && <p>{t('publisherPrivate')}</p>}
 
         <h2>{t('hostingTitle')}</h2>
         <ul>

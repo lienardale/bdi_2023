@@ -266,6 +266,7 @@
     "publicationDirector": "Publication director",
     "contact": "Contact",
     "contactPage": "See the Contact page",
+    "publisherPrivate": "The site is not run as a business. The names, addresses and telephone numbers of the people who publish it are not shown, as article 1-1, II of French law no. 2004-575 of 21 June 2004 allows. The host has them (TODO-OWNER: to be confirmed).",
     "hostingTitle": "Hosting",
     "hostingSite": "Website",
     "hostingDatabase": "Database",

@@ -14,12 +14,14 @@ export const bdi: Brand = {
   icsPRODID: '-//BDI//Bande des Idées//FR',
   icsUidSuffix: 'bdi',
   publisher: {
-    name: 'TODO-OWNER',
-    form: { fr: 'Association', en: 'Non-profit association' },
-    address: 'TODO-OWNER',
-    phone: 'TODO-OWNER',
-    rna: 'TODO-OWNER',
-    publicationDirector: 'TODO-OWNER',
+    name: 'La Bande des Idées',
+    form: { fr: 'Association déclarée', en: 'Registered non-profit association' },
+    association: {
+      address: 'TODO-OWNER',
+      phone: 'TODO-OWNER',
+      rna: 'TODO-OWNER',
+      publicationDirector: 'TODO-OWNER',
+    },
   },
   assets: {
     logo: '/brands/bdi/logo.jpg',
