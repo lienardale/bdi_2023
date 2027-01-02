@@ -13,6 +13,11 @@ import { Link } from '@/i18n/routing';
  * statistics tool is added.
  */
 
+// Built on the first visit, then served by the CDN: no server to start. An admin
+// edit drops it, like all entries tagged with the public content.
+export const generateStaticParams = () => [];
+export const revalidate = 604800;
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('legalNotice');
   return { title: t('title') };

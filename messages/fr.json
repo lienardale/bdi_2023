@@ -275,9 +275,9 @@
     "dataTitle": "Données personnelles et cookies",
     "dataNone": "Le site n'a ni compte visiteur, ni publicité, ni outil de mesure d'audience.",
     "dataHost": "Comme tout hébergeur, {host} reçoit l'adresse IP des visiteurs et garde des journaux techniques pendant une durée limitée.",
-    "dataCookie": "Le site pose dès la première page deux cookies qui protègent la connexion ; leur nom contient « authjs ». Le cookie NEXT_LOCALE retient la langue. Tous s'effacent à la fermeture du navigateur.",
+    "dataCookie": "Le site peut poser deux cookies qui protègent la connexion, par exemple quand vous arrivez par son adresse principale ou ouvrez la page de connexion ; leur nom contient « authjs ». Le cookie NEXT_LOCALE retient la langue. Tous s'effacent à la fermeture du navigateur.",
     "dataEmbeds": "La page d'accueil peut afficher des publications Instagram, et certaines images viennent d'autres sites, comme Open Library ou Wikimedia. Ces services reçoivent alors votre adresse IP, et Instagram peut déposer ses propres cookies.",
-    "dataAdmin": "La connexion est réservée à l'équipe du site. Elle passe par Google et pose des cookies de session, qui contiennent le nom, l'adresse e-mail et la photo du compte. L'adresse e-mail est aussi enregistrée avec les brouillons d'événements.",
+    "dataAdmin": "La connexion est réservée à l'équipe du site. Elle passe par Google et pose des cookies de session, qui contiennent le nom, l'adresse e-mail et la photo du compte. L'adresse e-mail est aussi enregistrée avec les brouillons d'événements, et le navigateur retient que l'espace d'administration a été ouvert.",
     "dataRights": "Vous pouvez demander à consulter, corriger ou supprimer vos données, y compris une fiche d'auteur·ice, par la <contact>page Contact</contact>. Vous pouvez aussi adresser une réclamation à la <cnil>CNIL</cnil>."
   },
   "adminLegal": {

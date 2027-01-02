@@ -156,7 +156,7 @@ All routes are i18n-aware under `[locale]` (fr/en, default: fr).
 - `admin/contact`, `admin/legal` — contact cards and the charter
 - `admin/events/create` — multi-step new-event wizard
 
-**Pages kept by the CDN** — the home, contact and event pages are built on their first visit (`generateStaticParams` returns nothing, as builds have no database), then served as they are to everyone until an admin edit expires them. So nothing in them, `SideNav` or the layouts above may depend on the visitor: no `auth()`, `cookies()` or `headers()`. `proxy.ts` skips every public page; only `/`, sign-in and admin addresses go through it.
+**Pages kept by the CDN** — the home, contact, event and legal notice pages are built on their first visit (`generateStaticParams` returns nothing, as builds have no database), then served as they are to everyone until an admin edit expires them. So nothing in them, `SideNav` or the layouts above may depend on the visitor: no `auth()`, `cookies()` or `headers()`. `proxy.ts` skips every public page; only `/`, sign-in and admin addresses go through it.
 
 **API routes** — `app/api/`: NextAuth handlers, event ICS, admin CSV export/import, `health`.
 
