@@ -15,7 +15,7 @@ export const cmbd: Brand = {
   icsUidSuffix: 'cmbd',
   publisher: {
     name: 'TODO-OWNER',
-    form: { fr: 'TODO-OWNER', en: 'TODO-OWNER' },
+    form: { fr: 'Association', en: 'Non-profit association' },
     address: 'TODO-OWNER',
     phone: 'TODO-OWNER',
     rna: 'TODO-OWNER',
