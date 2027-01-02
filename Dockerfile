@@ -54,12 +54,10 @@ FROM base AS runner
 ARG GIT_SHA=local
 # app/lib/cached-read.ts puts VERCEL_DEPLOYMENT_ID in its cache keys.
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000 VERCEL_DEPLOYMENT_ID=$GIT_SHA
-# Owned by `node`, which writes the page cache in .next/cache.
+# Owned by `node`: Next.js keeps resized images in .next/cache.
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/public ./public
 USER node
 EXPOSE 3000
-# Next.js remembers in memory only that an admin edit expired a cached page. If
-# the files outlived a restart, pages from before the edit would come back.
-CMD ["sh", "-c", "rm -rf .next/cache/* && exec node server.js"]
+CMD ["node", "server.js"]

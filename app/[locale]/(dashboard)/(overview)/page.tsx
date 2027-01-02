@@ -9,6 +9,12 @@ import { fetchActiveHighlights, fetchActiveInstagramPosts } from '@/app/lib/publ
 import { highlightsForDisplay } from '@/app/lib/highlights';
 import { brand } from '@/config/brand';
 
+// Built on the first visit, then served by the CDN: no server to start. An admin
+// edit drops it, like all entries tagged with the public content.
+export const generateStaticParams = () => [];
+// "Next event" depends on the day.
+export const revalidate = 21600;
+
 export async function generateMetadata() {
   const t = await getTranslations('home');
   return { title: t('title') };

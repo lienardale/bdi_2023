@@ -171,14 +171,13 @@ describe('cachedContent', () => {
     vi.useRealTimers();
   });
 
-  it('awaits connection() outside the cached functions only', async () => {
+  it('never awaits connection(), which would stop pages from being prerendered', async () => {
     const from = reads();
     from.site.mockImplementation(async () => {
-      connection.mockImplementation(() => { throw new Error('connection() inside unstable_cache'); });
       await requestTime();
       return { legalPage: null };
     });
     expect(await instance(from).site()).toEqual({ legalPage: null });
-    expect(connection).toHaveBeenCalledTimes(1);
+    expect(connection).not.toHaveBeenCalled();
   });
 });

@@ -66,3 +66,11 @@ curl -fsS --retry 30 --retry-delay 1 --retry-all-errors --max-time 5 -o /dev/nul
 
 echo "▸ Testing $TEST_BASE_URL"
 npx vitest run __tests__/integration
+
+echo "▸ Restarting"
+# The tests opened this page before they gave the event a cover, and not since.
+docker restart "$run-app" >/dev/null
+TEST_BASE_URL="http://$(docker port "$run-app" 3000/tcp | head -n 1)"
+curl -fsS --retry 30 --retry-delay 1 --retry-all-errors --max-time 5 -o /dev/null "$TEST_BASE_URL/api/health" 2>/dev/null
+page=$(curl -fsS "$TEST_BASE_URL/en/events/$TEST_EVENT_ID")
+[[ "$page" == *"/media/covers/"* ]] || { echo "A page from before the edit came back" >&2; exit 1; }

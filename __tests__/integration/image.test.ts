@@ -57,6 +57,16 @@ describe.skipIf(!COVERS_DIR)('Docker image', () => {
     expect(google.callbackUrl).toBe(`${PUBLIC_URL}/api/auth/callback/google`);
   });
 
+  it('keeps the main pages, the same for every visitor', async () => {
+    for (const page of ['/fr', '/en', '/fr/contact', `/en/events/${EVENT_ID}`]) {
+      await fetch(`${BASE_URL}${page}`);
+      const again = await fetch(`${BASE_URL}${page}`);
+      expect(again.headers.get('x-nextjs-cache'), page).toBe('HIT');
+      expect(again.headers.get('set-cookie'), page).toBeNull();
+      expect(await again.text(), page).toContain(`<html lang="${page.slice(1, 3)}"`);
+    }
+  });
+
   describe('saving an event in the admin', () => {
     // Stands in for Facebook: an event page, and the cover it points at.
     const cover = Buffer.from([0xff, 0xd8, 0xff, ...Array(64).fill(7)]);
