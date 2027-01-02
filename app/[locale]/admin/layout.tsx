@@ -1,4 +1,5 @@
 import AdminSidebar from '@/app/ui/admin/sidebar';
+import { RememberSession } from '@/app/ui/home/session-link';
 import { Link } from '@/i18n/routing';
 import { auth, signOut } from '@/auth';
 import { redirect } from 'next/navigation';
@@ -35,6 +36,7 @@ export default async function AdminLayout({
 
   return (
     <div className="flex h-screen flex-col md:flex-row md:overflow-hidden">
+      <RememberSession signedIn />
       <div className="w-full flex-none md:w-64">
         <div className="flex h-full flex-col px-3 py-4 md:px-2 bg-sidebar text-sidebar-foreground">
           <Link
@@ -62,7 +64,7 @@ export default async function AdminLayout({
               <form
                 action={async () => {
                   'use server';
-                  await signOut({ redirectTo: `/${locale}` });
+                  await signOut({ redirectTo: `/${locale}/login` });
                 }}
               >
                 <button className="flex h-[48px] w-full grow items-center justify-center gap-2 rounded-md p-3 text-sm font-medium text-sidebar-foreground hover:bg-white hover:text-primary md:flex-none md:justify-start md:p-2 md:px-3">

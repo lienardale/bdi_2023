@@ -6,6 +6,11 @@ import { CalendarIcon, MapPinIcon } from "@heroicons/react/24/outline";
 import EventCoverImage from "@/app/ui/event-cover-image";
 import { formatDate } from "@/app/lib/utils";
 
+// Built on the first visit, then served by the CDN: no server to start. An admin
+// edit drops it, like all entries tagged with the public content.
+export const generateStaticParams = () => [];
+export const revalidate = 604800;
+
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const event = await fetchEventById(id);

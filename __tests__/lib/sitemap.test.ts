@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchLegalPage } from '@/app/lib/public-data';
 
+vi.mock('next/server', () => ({ connection: vi.fn() }));
 vi.mock('@/app/lib/public-data', () => ({
   fetchEventOptions: async () => [{ id: 'e1', name: 'BDI #1' }],
   fetchFilteredBds: async () => [{ id: 'b1', title: 'Blacksad' }],

@@ -9,6 +9,12 @@ const BRAND = process.env.BRAND ?? 'bdi';
 const nextConfig = {
   // The Docker image runs the standalone server (see Dockerfile).
   output: 'standalone',
+  experimental: {
+    // Next.js remembers in memory only that an admin edit expired a page. If
+    // pages were also kept on disk, a restart would bring the old ones back.
+    // Vercel has its own store and ignores this.
+    isrFlushToDisk: false,
+  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'covers.openlibrary.org' },

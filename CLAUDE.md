@@ -106,7 +106,7 @@ Off Vercel:
 - `AUTH_URL` is required, set to the public address. Without it Auth.js sends Google a `https://0.0.0.0:3000` callback and sign-in fails.
 - `COVERS_DIR` is the folder for event covers, instead of Vercel Blob. Caddy serves it at `/media/covers/`. File names contain a hash of the content, because browsers keep them for a year.
 - `VERCEL_DEPLOYMENT_ID` is set to the commit SHA in the image, for the keys in `cached-read.ts`.
-- The page cache is emptied at each start: Next.js keeps track of expired tags in memory only.
+- Cached pages and data stay in memory (`isrFlushToDisk: false` in `next.config.js`): Next.js keeps track of expired tags in memory only, so files would bring old pages back after a restart.
 - `GET /api/health` never queries the database: on Vercel an uptime check would keep Neon awake.
 
 ## Dependencies and security
@@ -156,6 +156,8 @@ All routes are i18n-aware under `[locale]` (fr/en, default: fr).
 - `admin/contact`, `admin/legal` — contact cards and the charter
 - `admin/events/create` — multi-step new-event wizard
 
+**Pages kept by the CDN** — the home, contact and event pages are built on their first visit (`generateStaticParams` returns nothing, as builds have no database), then served as they are to everyone until an admin edit expires them. So nothing in them, `SideNav` or the layouts above may depend on the visitor: no `auth()`, `cookies()` or `headers()`. `proxy.ts` skips every public page; only `/`, sign-in and admin addresses go through it.
+
 **API routes** — `app/api/`: NextAuth handlers, event ICS, admin CSV export/import, `health`.
 
 **Site map** — `app/sitemap.ts`, on the host in `brand.domain`. Add any new public page to its list.
@@ -177,7 +179,7 @@ Organized by domain: `events/`, `bds/`, `authors/`, `home/`, `admin/`, `publishe
 
 ### Auth
 
-NextAuth v5 beta with **Google OAuth** provider. Admin access restricted to whitelisted emails (`ADMIN_EMAILS` env var, read in `auth.config.ts`). No middleware file — route protection handled via the `authorized()` callback and admin layout guards.
+NextAuth v5 beta with **Google OAuth** provider. Admin access restricted to whitelisted emails (`ADMIN_EMAILS` env var, read in `auth.config.ts`). `proxy.ts` runs the `authorized()` callback on sign-in and admin addresses, and the admin layout checks the session again.
 
 ### i18n
 
