@@ -146,7 +146,7 @@ All routes are i18n-aware under `[locale]` (fr/en, default: fr).
 - `authors/`, `authors/[id]`
 - `publishers/`, `publishers/[id]`
 - `contact` — brand-driven email, Facebook, Instagram cards.
-- `mentions-legales` — the legal notice French law requires. Publisher: `publisher` in `config/brand/<id>.ts`. Host: `config/hosting.ts`, the only file to change when the sites move. `/legal` and `/legal-notice` lead there.
+- `mentions-legales` — the legal notice French law requires. Publisher: `longName`, `legalForm` and `email` in `config/brand/<id>.ts`; nobody is named, which the law allows only while the host has the publishers' name, address and telephone number. Host: `config/hosting.ts`, the only file to change when the sites move. `/legal` and `/legal-notice` lead there.
 - `[legalSlug]` — the charter: how people should behave at the events. Title, address and text are edited in `/admin/legal`. It is not legal content: `LegalPage` and `legal` are only its first name in the code.
 
 **Admin pages** — `/admin/` (protected, Google OAuth + email whitelist):

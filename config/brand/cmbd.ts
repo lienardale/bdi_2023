@@ -13,10 +13,7 @@ export const cmbd: Brand = {
   domain: 'www.cmarseillebd.fr',
   icsPRODID: "-//CMBD//C'est Marseille BD//FR",
   icsUidSuffix: 'cmbd',
-  publisher: {
-    name: "C'est Marseille BD",
-    form: { fr: 'Collectif sans statuts déposés', en: 'Collective, not registered as an association' },
-  },
+  legalForm: { fr: 'Collectif sans statuts déposés', en: 'Collective, not registered as an association' },
   assets: {
     // Generated from the brand artwork by scripts/build-cmbd-assets.js.
     logo: '/brands/cmbd/logo.png',

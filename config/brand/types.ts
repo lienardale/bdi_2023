@@ -46,30 +46,6 @@ export type HighlightFeature = {
   cta: Record<Locale, string>;
 };
 
-/**
- * Who publishes the site, as French law makes /mentions-legales say (LCEN,
- * article 1-1). `TODO-OWNER` is shown as is until the owner gives the value.
- */
-export type Publisher = {
-  /** For an association, its exact declared name. */
-  name: string;
-  form: Record<Locale, string>;
-  /**
-   * What a declared association must show. Leave it out for a group with no
-   * legal existence: its members publish as private people, who may stay
-   * unnamed as long as the host has their details. The page then says so.
-   */
-  association?: {
-    /** Registered office. */
-    address: string;
-    phone: string;
-    /** RNA number. Optional: the law does not ask for it. */
-    rna?: string;
-    /** Its legal representative. */
-    publicationDirector: string;
-  };
-};
-
 export type BrandAssets = {
   /** Path under /public (e.g. "/brands/bdi/logo.jpg"). */
   logo: string;
@@ -100,7 +76,8 @@ export type Brand = {
   icsPRODID: string;
   /** Suffix used to build iCalendar UIDs, e.g. "bdi" or "cmbd". */
   icsUidSuffix: string;
-  publisher: Publisher;
+  /** What the publisher is, for the legal notice. */
+  legalForm: Record<Locale, string>;
   assets: BrandAssets;
   /**
    * How the home hero banner renders:

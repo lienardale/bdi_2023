@@ -26,21 +26,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page() {
   const t = await getTranslations('legalNotice');
   const locale = (await getLocale()) as Locale;
-  const { publisher } = brand;
-  const { association } = publisher;
-
-  const publisherRows = [
-    [t('name'), publisher.name],
-    [t('form'), publisher.form[locale]],
-    ...(association
-      ? [
-          [t('address'), association.address],
-          [t('phone'), association.phone],
-          ...(association.rna ? [[t('rna'), association.rna]] : []),
-          [t('publicationDirector'), association.publicationDirector],
-        ]
-      : []),
-  ];
   const hosts = [
     { label: t('hostingSite'), host: hosting.site },
     ...(hosting.database ? [{ label: t('hostingDatabase'), host: hosting.database }] : []),
@@ -53,16 +38,17 @@ export default async function Page() {
       <div className="rich-text max-w-3xl text-sm md:text-base">
         <h2>{t('publisherTitle')}</h2>
         <ul>
-          {publisherRows.map(([label, value]) => (
-            <li key={label}>
-              <strong>{label}{colon}</strong> {value}
-            </li>
-          ))}
           <li>
-            <strong>{t('contact')}{colon}</strong> <Link href="/contact">{t('contactPage')}</Link>
+            <strong>{t('name')}{colon}</strong> {brand.longName}
+          </li>
+          <li>
+            <strong>{t('form')}{colon}</strong> {brand.legalForm[locale]}
+          </li>
+          <li>
+            <strong>{t('contact')}{colon}</strong> <a href={`mailto:${brand.email}`}>{brand.email}</a>
           </li>
         </ul>
-        {!association && <p>{t('publisherPrivate')}</p>}
+        <p>{t('publisherPrivate')}</p>
 
         <h2>{t('hostingTitle')}</h2>
         <ul>
